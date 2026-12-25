@@ -9,6 +9,7 @@ import { isAllowedPreviewFile } from './preview.mjs';
 import { validateDirectoryNames } from './directory-names.mjs';
 
 const { messages, detectLanguage } = createRequire(import.meta.url)('../locales.js');
+const { PACK_META, MIX_META, GAME_I18N, PACK_I18N } = createRequire(import.meta.url)('../packs.js');
 const read = file => readFileSync(file,'utf8').replaceAll('\r\n','\n');
 
 test('manual update instructions require a visible update control', () => {
@@ -19,23 +20,95 @@ test('manual update instructions require a visible update control', () => {
   assert.doesNotMatch(read('offline.html'), /data-text="(?:updates|browserUpdates|downloadHelp)"/);
 });
 
-test('Beta UI languages (en, zh-TW) complete and 18-locale shell fallback intact', () => {
-  assert.equal(Object.keys(messages).length,18);
+test('all 18 UI locales, packs, Mix 5, and dynamic game strings are complete', () => {
+  const langs = Object.keys(messages);
+  assert.equal(langs.length, 18);
+  assert.equal(PACK_META.length, 5);
+  const enKeys = Object.keys(messages.en);
+  const htmlKeys = [...read('index.html').matchAll(/data-text="([^"]+)"/g)].map(m => m[1]);
   for (const [lang, t] of Object.entries(messages)) {
-    assert.equal(detectLanguage([lang]),lang);
-    for (const field of ['name','language','auto','help','close','installApple','installAndroid','download','browserUpdates','updates','downloadHelp','fixedVersion','author','checkUpdate','checking','latest','updated','updateFailed']) {
-      assert.ok(t[field]?.trim(),lang+' '+field);
+    assert.equal(detectLanguage([lang]), lang);
+    for (const field of enKeys) {
+      assert.ok(typeof t[field] === 'string' && t[field].trim(), lang + ' missing UI key ' + field);
     }
-  }
-  for (const lang of ['en','zh-TW']) {
-    const t = messages[lang];
-    for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],lang+' '+field);
+    for (const field of htmlKeys) {
+      assert.ok(t[field]?.trim(), lang + ' missing data-text ' + field);
+    }
+    assert.ok(t.hashBadge.includes('{n}') && t.customBadge.includes('{n}'), lang + ' badge placeholder');
+    // Packs + Mix 5
+    assert.ok(MIX_META[lang]?.name?.trim() && MIX_META[lang]?.desc?.trim(), lang + ' MIX_META');
+    const packs = PACK_I18N[lang];
+    assert.equal(packs?.length, 5, lang + ' pack count');
+    for (let p = 0; p < 5; p++) {
+      assert.ok(packs[p].name?.trim() && packs[p].desc?.trim(), `${lang} pack ${p} meta`);
+      assert.equal(packs[p].questions?.length, 5, `${lang} pack ${p} questions`);
+      for (let q = 0; q < 5; q++) {
+        const item = packs[p].questions[q];
+        assert.ok(item.q?.trim() && item.l?.trim() && item.r?.trim(), `${lang} pack ${p} q ${q}`);
+      }
+    }
+    // Dynamic game copy
+    const g = GAME_I18N[lang];
+    assert.ok(g?.pageTitle?.trim(), lang + ' pageTitle');
+    assert.equal(g?.feelTags?.length, 5, lang + ' feelTags');
+    assert.equal(g?.tiers?.length, 5, lang + ' tiers');
+    assert.ok(g.challengeTitle('Momo')?.includes('Momo'), lang + ' challengeTitle');
+    assert.ok(g.challengeSub('Momo')?.includes('Momo'), lang + ' challengeSub');
+    assert.ok(g.diffClose(12)?.includes('12'), lang + ' diffClose');
+    const r = g.roastParts('Momo', 'Alex', 'Q1', 2, 'Q5', 60, 75);
+    assert.ok(r.lead && r.bestLabel && r.bestQuoted && r.worstLabel && r.worstQuoted, lang + ' roastParts');
+    assert.ok(g.shareText('Momo', 'Alex', 75, 'Tier', 'Q1', 2, 'Q5', 60).includes('75%'), lang + ' shareText');
   }
   assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
   assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
   assert.equal(detectLanguage(['zh-Hans-HK']),'zh-CN');
   assert.equal(detectLanguage([], 'fr-CA'),'fr');
+  assert.ok(read('app.js').includes("state.lang === 'ar' ? 'rtl' : 'ltr'"), 'Arabic RTL direction');
+});
+
+test('URL hash codec preserves v001 #s= links, supports packs 0-4, #m= Mix 5, and #c= custom', () => {
+  const code = read('app.js');
+  const start = code.indexOf('const B64 =');
+  const end = code.indexOf('/* ========================\n     3. WEBAUDIO');
+  assert.ok(start > 0 && end > start);
+  const api = runInNewContext(
+    code.slice(start, end) + '\n;({buildQuizHash, parseQuizHash, decodeVals6, encodeVals6, decodeIdx5, encodeIdx5});',
+    { PACK_META, TOTAL_QS: PACK_META.length * 5, TextEncoder, TextDecoder, btoa, atob }
+  );
+  // Built-in packs 0..4 including boundary 0/100 scores and UTF-8 nicknames
+  for (let p = 0; p < 5; p++) {
+    const h = api.buildQuizHash(p, [0, 25, 50, 75, 100], '小明', null, null);
+    assert.match(h, /^#s=[0-4][A-Za-z0-9_-]{6}\.~/);
+    const parsed = api.parseQuizHash(h);
+    assert.deepEqual([...parsed.vals], [0, 25, 50, 75, 100]);
+    assert.equal(parsed.packId, p);
+    assert.equal(parsed.name, '小明');
+    assert.equal(parsed.mixIndices, null);
+    assert.equal(parsed.customQs, null);
+  }
+  // Mix 5 ultra-short #m= roundtrip
+  const mixIdx = [0, 6, 12, 18, 24];
+  const hm = api.buildQuizHash(0, [10, 30, 50, 70, 90], 'Alex', null, mixIdx);
+  assert.match(hm, /^#m=[A-Za-z0-9_-]{11}\.Alex$/);
+  const pm = api.parseQuizHash(hm);
+  assert.deepEqual([...pm.mixIndices], mixIdx);
+  assert.deepEqual([...pm.vals], [10, 30, 50, 70, 90]);
+  assert.equal(pm.name, 'Alex');
+  // Reject duplicate or out-of-range Mix 5 indices
+  const dup = api.encodeIdx5([1, 1, 2, 3, 4]) + api.encodeVals6([50, 50, 50, 50, 50]);
+  assert.equal(api.parseQuizHash('#m=' + dup + '.Alex'), null);
+  const oor = api.encodeIdx5([0, 1, 2, 3, 25]) + api.encodeVals6([50, 50, 50, 50, 50]);
+  assert.equal(api.parseQuizHash('#m=' + oor + '.Alex'), null);
+  // Custom #c= XSS payload remains plain data (never executable)
+  const custom = [0, 1, 2, 3, 4].map(i => ({ q: `<img src=x onerror=alert(${i})>`, l: 'L', r: 'R' }));
+  const hc = api.buildQuizHash(3, [5, 25, 50, 75, 95], '<b>X</b>', custom, mixIdx);
+  assert.ok(hc.startsWith('#c='));
+  const pc = api.parseQuizHash(hc);
+  assert.equal(pc.packId, 3);
+  assert.equal(pc.customQs[0].q, '<img src=x onerror=alert(0)>');
+  assert.equal(pc.mixIndices, null);
+  // Zero innerHTML in app.js
+  assert.doesNotMatch(code, /\.innerHTML\s*=/);
 });
 
 test('one portable file with same version and full license', () => {

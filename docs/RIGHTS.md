@@ -5,7 +5,7 @@
 | 內容與來源 | 權利人與授權 | 修改與散布條件 | 聲明位置及查核日期 |
 | --- | --- | --- | --- |
 | `webapp-kit` 共用範本與 18 語系殼層字串 | TaiOne · MIT License | 保留授權聲明即可修改與再散布 | `LICENSE`、`README.md`（2026-12-25） |
-| SyncCheck 核心程式、題包、中英翻譯、Canvas 圖卡繪製、WebAudio 合成音 | TaiOne · MIT License | 原創作品，可依 MIT 修改與再散布 | `LICENSE`、`app.js`、`locales.js`（2026-12-25） |
+| SyncCheck 核心程式、5 套題包、Mix 5、18 語系翻譯、Canvas 圖卡繪製、WebAudio 合成音 | TaiOne · MIT License | 原創作品，可依 MIT 修改與再散布 | `LICENSE`、`app.js`、`packs.js`、`locales.js`（2026-12-25） |
 | App 圖示 (`icons/app-180.png`, `192`, `512`) | TaiOne · MIT License | 由 `tools/icons.mjs` 程式原創生成 | `tools/icons.mjs`（2026-12-25） |
 
 ## 歷史版本

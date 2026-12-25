@@ -2,16 +2,16 @@
 
 [Open SyncCheck](https://peterkuo.github.io/sync-check/) · [More web apps](https://peterkuo.github.io/webApps/)
 
-**SyncCheck** is a serverless URL telepathy spectrum quiz (`v001 · Beta`) for iPhone, iPad, Android phones and tablets, and desktop browsers. Pick a spicy 5-question pack (or edit any question inline), slide your real answers from 0 to 100, and pack everything into a tiny URL hash (`#s=...`, typically under 25 characters). Send the link to a partner or friend to blind-guess, reveal overlapping spectrum bars with playful roasts, export a **1080×1920 (9:16) IG Story PNG card**, and hit **Counter-Quiz Them** to swap roles instantly.
+**SyncCheck** is a serverless URL telepathy spectrum quiz (`v002 · Beta`) for iPhone, iPad, Android phones and tablets, and desktop browsers. Pick from 5 spicy 5-question packs—or hit **Mix 5** to draw randomly from all 25 questions—slide your real answers from 0 to 100, and pack everything into a tiny URL hash (`#s=...` or `#m=...`). Send the link to a partner or friend to blind-guess, reveal overlapping spectrum bars with playful roasts, export a **1080×1920 (9:16) IG Story PNG card**, and hit **Counter-Quiz Them** to swap roles instantly.
 
 ## Key features
 
-- **Zero backend, zero sign-up**: Built-in packs bit-pack all 5 scores (7 bits each = 35 bits) into **6 Base64URL characters** (`#s=<pack><6chars>.<name>`). Custom edited questions switch seamlessly to `#c=<Base64URL-JSON>`.
-- **3 built-in packs + inline customization**: Couple Soul Quiz, Bestie Roast, and Foodie & Quirks — click `✏️` on any card to customize the question and both pole labels.
+- **Zero backend, zero sign-up**: Built-in packs bit-pack all 5 scores (7 bits each = 35 bits) into **6 Base64URL characters** (`#s=<pack><6chars>.<name>`). **Mix 5** packs 5 distinct question indices (25 bits) plus 5 scores (35 bits) into **11 Base64URL characters** (`#m=<5idx><6scores>.<name>`) and auto-translates for your friend's language. Custom edited questions switch seamlessly to `#c=<Base64URL-JSON>`.
+- **5 built-in packs + Mix 5 + inline customization**: Couple Soul Quiz, Bestie Roast, Foodie & Quirks, Office Survival, and Travel Buddy Check—plus **Mix 5** random draw from all 25 questions. Tap `✏️` on any card to customize the question and both pole labels.
+- **All 18 languages supported**: Full UI, packs, roasts, share text, and Canvas story card in `en`, `zh-TW`, `zh-CN`, `ja`, `ko`, `es`, `pt`, `fr`, `de`, `it`, `ru`, `tr`, `ar` (RTL layout), `hi`, `bn`, `id`, `vi`, and `th`. Unsupported browser languages fall back to English.
 - **Try-as-Friend-B preview**: Test your own quiz in one tap right after generating the link.
 - **Local 9:16 IG Story export**: Drawn entirely on device via HTML5 Canvas (`1080×1920` PNG) with zero external fonts or images, so it works offline and supports long-press save on iOS Safari.
 - **Optional subtle sound effects**: WebAudio tones triggered only after a user gesture, with a one-tap mute toggle (no silent audio keepalive).
-- **Beta language support**: Full quiz UI and packs in **English** and **Traditional Chinese (Taiwan)** (`zh-TW`). Unsupported languages fall back to English.
 
 ## Privacy and page views
 
@@ -30,7 +30,7 @@ To keep a fixed snapshot, press **Ctrl+S**, **⌘S**, or use **? → Download of
 
 ## Version history
 
-Open **Help (?)** and expand **Version history** while online to open or download archived older releases (`history/index.json`). `v001 · Beta` is the initial release, so the history list starts empty (`[]`).
+Open **Help (?)** and expand **Version history** while online to open or download archived older releases (`history/index.json`). Previous published releases (starting from `v001`) are archived automatically during publication.
 
 ## Development
 
