@@ -89,7 +89,14 @@ const messages = {
     "storySub": "SyncCheck · Serverless Spectrum Quiz",
     "helpHowTo": "**How to play:** As **Creator A**, pick one of 5 packs (or **Mix 5** to draw randomly from all 25), drag the 5 spectrum sliders (0–100), and tap **Encode Answers & Generate Short Link**. Send the link to **Friend B** to blind-guess and reveal your sync score.",
     "helpPrivacy": "**Privacy & URL Hash:** Built-in packs bit-pack all 5 answers into **6 Base64URL characters** (`#s=...`). **Mix 5** uses `#m=...` (11 chars) and auto-translates for your friend’s language. Custom questions use `#c=...`. URL fragments never leave your browser to our server.",
-    "helpShare": "**Results & Counter-Quiz:** Export a **9:16 IG Story PNG** directly on your device, copy a text recap, or tap **Counter-Quiz Them** to swap roles and pass the challenge back."
+    "helpShare": "**Results & Counter-Quiz:** Export a **9:16 IG Story PNG** directly on your device, copy a text recap, or tap **Counter-Quiz Them** to swap roles and pass the challenge back.",
+    "shareApp": "Share SyncCheck",
+    "shareAppHint": "Shares the clean app link only — no quiz answers or nicknames included.",
+    "shareAppText": "Test your telepathy with SyncCheck — zero-backend spectrum quiz!",
+    "shareAppCopied": "✅ App link copied!",
+    "errorBannerTitle": "Something unexpected went wrong. You can reload or reset saved settings.",
+    "errorReload": "Reload",
+    "errorReset": "Reset settings & reload"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -177,7 +184,14 @@ const messages = {
     "storySub": "SyncCheck · 零後端光譜考卷",
     "helpHowTo": "**怎麼玩：** 在 **出題者 A** 挑選 5 套題包之一（或點「**隨機抽 5 題**」從 25 題大亂鬥），拖動 5 題光譜滑桿（0–100），點「**封存答案並生成超短考卷連結**」，傳給 **好友 B** 盲猜即可揭曉默契度。",
     "helpPrivacy": "**超短網址與隱私：** 內建題包將 5 題分數位元壓縮為 **6 碼 Base64URL**（`#s=...`）；「隨機抽 5 題」壓縮為 `#m=...`（11 碼）並可依好友語言自動翻譯；自訂題目自動改用 `#c=...`。網址片段不會送到伺服器，純前端運作。",
-    "helpShare": "**圖卡與反殺：** 結算頁可直接匯出本機繪製的 **9:16 IG 限動 PNG 圖卡**、複製戰績文案，或點「**反殺出題考他**」立刻互換角色再戰一回合。"
+    "helpShare": "**圖卡與反殺：** 結算頁可直接匯出本機繪製的 **9:16 IG 限動 PNG 圖卡**、複製戰績文案，或點「**反殺出題考他**」立刻互換角色再戰一回合。",
+    "shareApp": "分享 SyncCheck",
+    "shareAppHint": "只分享乾淨的官方網址，不包含任何考卷答案或暱稱。",
+    "shareAppText": "來玩 SyncCheck！零後端 URL 心電感應光譜考卷",
+    "shareAppCopied": "✅ 已複製乾淨網址！",
+    "errorBannerTitle": "發生未預期的錯誤，可重新載入或重設已儲存設定。",
+    "errorReload": "重新載入",
+    "errorReset": "重設設定並重載"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -265,7 +279,14 @@ const messages = {
     "storySub": "SyncCheck · 零后端光谱考卷",
     "helpHowTo": "**怎么玩：** 在 **出题者 A** 挑选 5 套题包之一（或点“**随机抽 5 题**”从 25 题混搭），拖动 5 题光谱滑块（0–100），点“**封存答案并生成超短考卷链接**”，发给 **好友 B** 盲猜即可揭晓默契度。",
     "helpPrivacy": "**超短网址与隐私：** 内置题包将 5 题分数字节压缩为 **6 位 Base64URL**（`#s=...`）；随机抽 5 题使用 `#m=...`（11 位）并可按好友语言自动翻译；自定义题目改用 `#c=...`。网址片段不会发送到服务器。",
-    "helpShare": "**图卡与反杀：** 结算页可直接导出本机绘制的 **9:16 竖版 PNG 图卡**、复制战绩文案，或点“**反杀出题考他**”立刻互换角色再战一回合。"
+    "helpShare": "**图卡与反杀：** 结算页可直接导出本机绘制的 **9:16 竖版 PNG 图卡**、复制战绩文案，或点“**反杀出题考他**”立刻互换角色再战一回合。",
+    "shareApp": "分享 SyncCheck",
+    "shareAppHint": "仅分享干净的官方网址，不包含任何考卷答案或昵称。",
+    "shareAppText": "来玩 SyncCheck！零后端 URL 心电感应光谱测验",
+    "shareAppCopied": "✅ 已复制干净网址！",
+    "errorBannerTitle": "发生未预期的错误，可重新加载或重置已保存设置。",
+    "errorReload": "重新加载",
+    "errorReset": "重置设置并重载"
   },
   "ja": {
     "name": "日本語",
@@ -353,7 +374,14 @@ const messages = {
     "storySub": "SyncCheck · サーバーレス診断",
     "helpHowTo": "**遊び方：** **出題者A**で5つのパック（または全25問から引く**ランダム5問**）を選び、スライダー（0〜100）を動かして**回答を圧縮して短縮リンクを作成**をタップ。リンクを**友達B**に送ればすぐ結果が出ます。",
     "helpPrivacy": "**プライバシーとURL：** 通常パックは5問の点数を**6文字のBase64URL**（`#s=...`）に圧縮します。ランダム5問は`#m=...`（11文字）で相手の言語に自動翻訳されます。カスタム問題は`#c=...`を使い、サーバーには送信しません。",
-    "helpShare": "**共有とリベンジ：** 端末内で描く**9:16 PNGストーリー画像**の保存や結果テキストのコピー、**逆に出題してやり返す**で役割交代がワンタップでできます。"
+    "helpShare": "**共有とリベンジ：** 端末内で描く**9:16 PNGストーリー画像**の保存や結果テキストのコピー、**逆に出題してやり返す**で役割交代がワンタップでできます。",
+    "shareApp": "SyncCheck を共有",
+    "shareAppHint": "回答やニックネームを含まない公式URLのみを共有します。",
+    "shareAppText": "SyncCheck で以心伝心テスト！サーバー不要のスペクトラムクイズ",
+    "shareAppCopied": "✅ アプリURLをコピーしました！",
+    "errorBannerTitle": "予期しないエラーが発生しました。再読み込みまたは設定リセットができます。",
+    "errorReload": "再読み込み",
+    "errorReset": "設定をリセットして再読込"
   },
   "ko": {
     "name": "한국어",
@@ -441,7 +469,14 @@ const messages = {
     "storySub": "SyncCheck · 서버리스 스펙트럼 퀴즈",
     "helpHowTo": "**이용 방법:** **출제자 A**에서 5개 팩 중 하나(또는 25문항 중 **랜덤 5문제**)를 고르고 0–100 슬라이더를 맞춘 뒤 **답안 압축하고 단축 링크 생성**을 눌러 **친구 B**에게 보내면 됩니다.",
     "helpPrivacy": "**개인정보 보호:** 기본 팩은 5개 점수를 **Base64URL 6자**(`#s=...`)로 압축합니다. 랜덤 5문제는 `#m=...`(11자)로 친구 언어에 맞춰 자동 번역되며, 수정 문항은 `#c=...`를 씁니다. 서버로 전송되지 않습니다.",
-    "helpShare": "**결과 공유:** 기기 안에서 바로 만든 **9:16 PNG 스토리 카드** 저장, 결과 문구 복사, **역으로 문제 내기** 역할 교대를 한 번에 지원합니다."
+    "helpShare": "**결과 공유:** 기기 안에서 바로 만든 **9:16 PNG 스토리 카드** 저장, 결과 문구 복사, **역으로 문제 내기** 역할 교대를 한 번에 지원합니다.",
+    "shareApp": "SyncCheck 공유하기",
+    "shareAppHint": "퀴즈 답변이나 닉네임 없이 깨끗한 공식 링크만 공유합니다.",
+    "shareAppText": "SyncCheck 텔레파시 스펙트럼 퀴즈에 도전해 보세요!",
+    "shareAppCopied": "✅ 앱 링크가 복사되었습니다!",
+    "errorBannerTitle": "예상치 못한 오류가 발생했습니다. 새로고침하거나 저장된 설정을 초기화할 수 있습니다.",
+    "errorReload": "새로고침",
+    "errorReset": "설정 초기화 후 새로고침"
   },
   "es": {
     "name": "Español",
@@ -529,7 +564,14 @@ const messages = {
     "storySub": "SyncCheck · Quiz sin servidor",
     "helpHowTo": "**Cómo jugar:** Como **Creador A**, elige un pack (o **Mezcla 5** al azar de las 25 preguntas), ajusta los 5 controles (0–100) y pulsa **Codificar y generar enlace corto**. Envíalo al **Amigo B** para ver el resultado.",
     "helpPrivacy": "**Privacidad y URL:** Los packs integrados comprimen las 5 puntuaciones en **6 caracteres Base64URL** (`#s=...`). Mezcla 5 usa `#m=...` (11 caract.) y se traduce automáticamente. Las preguntas editadas usan `#c=...`. Nada sale hacia servidores.",
-    "helpShare": "**Compartir y revancha:** Exporta una **historia PNG 9:16** hecha en tu dispositivo, copia el resumen o pulsa **Devolver el reto** para cambiar de turno."
+    "helpShare": "**Compartir y revancha:** Exporta una **historia PNG 9:16** hecha en tu dispositivo, copia el resumen o pulsa **Devolver el reto** para cambiar de turno.",
+    "shareApp": "Compartir SyncCheck",
+    "shareAppHint": "Comparte solo el enlace oficial limpio, sin respuestas ni apodos.",
+    "shareAppText": "¡Prueba tu telepatía con SyncCheck, el quiz de espectro sin servidor!",
+    "shareAppCopied": "✅ ¡Enlace copiado!",
+    "errorBannerTitle": "Ocurrió un error inesperado. Puedes recargar o restablecer los ajustes.",
+    "errorReload": "Recargar",
+    "errorReset": "Restablecer y recargar"
   },
   "pt": {
     "name": "Português",
@@ -617,7 +659,14 @@ const messages = {
     "storySub": "SyncCheck · Quiz sem servidor",
     "helpHowTo": "**Como jogar:** Como **Criador A**, escolha um pacote (ou **Mix 5** para sortear entre 25 perguntas), deslize os 5 controles (0–100) e toque em **Codificar e gerar link curto**. Envie para o **Amigo B** adivinhar.",
     "helpPrivacy": "**Privacidade e URL:** Pacotes prontos compactam as 5 notas em **6 caracteres Base64URL** (`#s=...`). O Mix 5 usa `#m=...` (11 caract.) e traduz automaticamente. Perguntas editadas usam `#c=...`. Nada sai do navegador.",
-    "helpShare": "**Compartilhar e revanche:** Exporte um **PNG 9:16 para Stories** gerado no aparelho, copie o resumo ou toque em **Revidar o desafio** para inverter os papéis."
+    "helpShare": "**Compartilhar e revanche:** Exporte um **PNG 9:16 para Stories** gerado no aparelho, copie o resumo ou toque em **Revidar o desafio** para inverter os papéis.",
+    "shareApp": "Compartilhar SyncCheck",
+    "shareAppHint": "Compartilha apenas o link oficial limpo, sem respostas nem apelidos.",
+    "shareAppText": "Teste sua telepatia no SyncCheck, quiz de espectro sem servidor!",
+    "shareAppCopied": "✅ Link copiado!",
+    "errorBannerTitle": "Ocorreu um erro inesperado. Você pode recarregar ou redefinir as configurações.",
+    "errorReload": "Recarregar",
+    "errorReset": "Redefinir e recarregar"
   },
   "fr": {
     "name": "Français",
@@ -705,7 +754,14 @@ const messages = {
     "storySub": "SyncCheck · Quiz sans serveur",
     "helpHowTo": "**Comment jouer :** En **Créateur A**, choisis un pack (ou **Mix 5** tiré des 25 questions), règle les 5 curseurs (0–100), puis clique sur **Encoder et créer le lien court**. Envoie-le à **Ami B**.",
     "helpPrivacy": "**Confidentialité et URL :** Les packs intégrés compactent les 5 scores en **6 caractères Base64URL** (`#s=...`). Mix 5 utilise `#m=...` (11 car.) et se traduit automatiquement. Les questions modifiées utilisent `#c=...`.",
-    "helpShare": "**Partage et revanche :** Exporte une **Story PNG 9:16** créée localement, copie le texte du score ou appuie sur **Contre-attaquer** pour inverser les rôles."
+    "helpShare": "**Partage et revanche :** Exporte une **Story PNG 9:16** créée localement, copie le texte du score ou appuie sur **Contre-attaquer** pour inverser les rôles.",
+    "shareApp": "Partager SyncCheck",
+    "shareAppHint": "Partage uniquement le lien officiel propre, sans réponses ni pseudos.",
+    "shareAppText": "Teste ta télépathie avec SyncCheck, le quiz spectral sans serveur !",
+    "shareAppCopied": "✅ Lien copié !",
+    "errorBannerTitle": "Une erreur inattendue est survenue. Vous pouvez recharger ou réinitialiser les réglages.",
+    "errorReload": "Recharger",
+    "errorReset": "Réinitialiser et recharger"
   },
   "de": {
     "name": "Deutsch",
@@ -793,7 +849,14 @@ const messages = {
     "storySub": "SyncCheck · Serverloses Quiz",
     "helpHowTo": "**So geht’s:** Wähle als **Ersteller A** ein Pack (oder **Mix 5** aus allen 25 Fragen), stelle die 5 Regler (0–100) ein und tippe auf **Kodieren & Kurzlink erstellen**. Sende den Link an **Freund B**.",
     "helpPrivacy": "**Datenschutz & URL:** Standard-Packs packen 5 Werte in **6 Base64URL-Zeichen** (`#s=...`). Mix 5 nutzt `#m=...` (11 Zeichen) und übersetzt automatisch. Eigene Fragen nutzen `#c=...`. Alles bleibt lokal.",
-    "helpShare": "**Teilen & Revanche:** Erstelle eine lokale **9:16-PNG-Story-Karte**, kopiere die Auswertung oder tausche per **Gegen-Quiz starten** sofort die Rollen."
+    "helpShare": "**Teilen & Revanche:** Erstelle eine lokale **9:16-PNG-Story-Karte**, kopiere die Auswertung oder tausche per **Gegen-Quiz starten** sofort die Rollen.",
+    "shareApp": "SyncCheck teilen",
+    "shareAppHint": "Teilt nur den sauberen App-Link – ohne Antworten oder Spitznamen.",
+    "shareAppText": "Teste eure Telepathie mit SyncCheck – dem Spektrum-Quiz ohne Server!",
+    "shareAppCopied": "✅ App-Link kopiert!",
+    "errorBannerTitle": "Ein unerwarteter Fehler ist aufgetreten. Du kannst neu laden oder Einstellungen zurücksetzen.",
+    "errorReload": "Neu laden",
+    "errorReset": "Zurücksetzen & neu laden"
   },
   "it": {
     "name": "Italiano",
@@ -881,7 +944,14 @@ const messages = {
     "storySub": "SyncCheck · Quiz senza server",
     "helpHowTo": "**Come si gioca:** Come **Autore A**, scegli un pacchetto (o **Mix 5** casuale su 25), sposta i 5 cursori (0–100) e tocca **Codifica e crea link breve**. Invialo all’**Amico B**.",
     "helpPrivacy": "**Privacy e URL:** I pacchetti integrati comprimono i 5 valori in **6 caratteri Base64URL** (`#s=...`). Mix 5 usa `#m=...` (11 car.) e si traduce da solo. Le domande personalizzate usano `#c=...`.",
-    "helpShare": "**Condividi e rivincita:** Esporta una **PNG 9:16 per Storie** creata sul dispositivo, copia il riepilogo o premi **Ricambia la sfida** per scambiare i ruoli."
+    "helpShare": "**Condividi e rivincita:** Esporta una **PNG 9:16 per Storie** creata sul dispositivo, copia il riepilogo o premi **Ricambia la sfida** per scambiare i ruoli.",
+    "shareApp": "Condividi SyncCheck",
+    "shareAppHint": "Condivide solo il link ufficiale pulito, senza risposte né soprannomi.",
+    "shareAppText": "Metti alla prova la telepatia con SyncCheck, quiz di spettro senza server!",
+    "shareAppCopied": "✅ Link copiato!",
+    "errorBannerTitle": "Si è verificato un errore imprevisto. Puoi ricaricare o reimpostare le impostazioni.",
+    "errorReload": "Ricarica",
+    "errorReset": "Reimposta e ricarica"
   },
   "ru": {
     "name": "Русский",
@@ -969,7 +1039,14 @@ const messages = {
     "storySub": "SyncCheck · Тест без сервера",
     "helpHowTo": "**Как играть:** В роли **Автора A** выбери набор (или **Микс 5** из 25 вопросов), передвинь 5 ползунков (0–100) и нажми **Упаковать ответы в короткую ссылку**. Отправь **Другу B**.",
     "helpPrivacy": "**Приватность и URL:** Готовые наборы сжимают 5 чисел в **6 символов Base64URL** (`#s=...`). Микс 5 использует `#m=...` (11 симв.) и сам переводится. Свои вопросы — `#c=...`. Данные не уходят на сервер.",
-    "helpShare": "**Карточка и реванш:** Сохрани **PNG 9:16 для сторис**, скопируй текст или нажми **Ответить своим тестом**, чтобы поменяться ролями."
+    "helpShare": "**Карточка и реванш:** Сохрани **PNG 9:16 для сторис**, скопируй текст или нажми **Ответить своим тестом**, чтобы поменяться ролями.",
+    "shareApp": "Поделиться SyncCheck",
+    "shareAppHint": "Передаётся только чистая ссылка без ответов и никнеймов.",
+    "shareAppText": "Проверьте телепатию в SyncCheck — квизе без сервера!",
+    "shareAppCopied": "✅ Ссылка скопирована!",
+    "errorBannerTitle": "Произошла непредвиденная ошибка. Можно перезагрузить страницу или сбросить настройки.",
+    "errorReload": "Перезагрузить",
+    "errorReset": "Сбросить и перезагрузить"
   },
   "tr": {
     "name": "Türkçe",
@@ -1057,7 +1134,14 @@ const messages = {
     "storySub": "SyncCheck · Sunucusuz test",
     "helpHowTo": "**Nasıl oynanır:** **Hazırlayan A** olarak bir paket seç (veya 25 sorudan **Karışık 5**), 5 kaydırıcıyı (0–100) ayarla ve **Kodla ve kısa link oluştur**’a bas. Linki **Arkadaş B**’ye gönder.",
     "helpPrivacy": "**Gizlilik ve URL:** Hazır paketler 5 puanı **6 Base64URL karakterine** (`#s=...`) sıkıştırır. Karışık 5 `#m=...` (11 kar.) kullanır ve otomatik çevrilir. Özel sorular `#c=...` kullanır.",
-    "helpShare": "**Paylaşım ve rövanş:** Cihazda üretilen **9:16 PNG hikaye kartını** indir, özeti kopyala veya **Karşı test gönder** ile rolleri değiştir."
+    "helpShare": "**Paylaşım ve rövanş:** Cihazda üretilen **9:16 PNG hikaye kartını** indir, özeti kopyala veya **Karşı test gönder** ile rolleri değiştir.",
+    "shareApp": "SyncCheck’i paylaş",
+    "shareAppHint": "Yalnızca temiz resmi bağlantıyı paylaşır; yanıt veya rumuz içermez.",
+    "shareAppText": "SyncCheck ile telepatini test et — sunucusuz spektrum testi!",
+    "shareAppCopied": "✅ Uygulama bağlantısı kopyalandı!",
+    "errorBannerTitle": "Beklenmeyen bir hata oluştu. Yeniden yükleyebilir veya ayarları sıfırlayabilirsiniz.",
+    "errorReload": "Yeniden yükle",
+    "errorReset": "Ayarları sıfırla ve yükle"
   },
   "ar": {
     "name": "العربية",
@@ -1145,7 +1229,14 @@ const messages = {
     "storySub": "SyncCheck · اختبار دون خادم",
     "helpHowTo": "**طريقة اللعب:** كـ **المُنشئ A**، اختر مجموعة (أو **كوكتيل ٥** عشوائيًا من ٢٥ سؤالًا)، اضبط المؤشرات (0–100)، واضغط **ضغط الإجابات وإنشاء رابط قصير** لإرساله إلى **الصديق B**.",
     "helpPrivacy": "**الخصوصية والرابط:** تضغط المجموعات 5 درجات في **6 رموز Base64URL** (`#s=...`). كوكتيل ٥ يستخدم `#m=...` (11 رمزًا) ويُترجم تلقائيًا. الأسئلة المعدّلة تستخدم `#c=...` دون إرسال لأي خادم.",
-    "helpShare": "**المشاركة وردّ التحدي:** صدّر **بطاقة PNG 9:16 للستوري** محليًا، انسخ الملخص النصي، أو اضغط **ردّ التحدي باختبارك** لتبادل الأدوار فورًا."
+    "helpShare": "**المشاركة وردّ التحدي:** صدّر **بطاقة PNG 9:16 للستوري** محليًا، انسخ الملخص النصي، أو اضغط **ردّ التحدي باختبارك** لتبادل الأدوار فورًا.",
+    "shareApp": "مشاركة SyncCheck",
+    "shareAppHint": "يشارك رابط التطبيق النظيف فقط دون أي إجابات أو ألقاب.",
+    "shareAppText": "اختبر التخاطر مع SyncCheck — اختبار الطيف بدون خادم!",
+    "shareAppCopied": "✅ تم نسخ رابط التطبيق!",
+    "errorBannerTitle": "حدث خطأ غير متوقع. يمكنك إعادة التحميل أو إعادة ضبط الإعدادات المحفوظة.",
+    "errorReload": "إعادة التحميل",
+    "errorReset": "إعادة الضبط والتحميل"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1233,7 +1324,14 @@ const messages = {
     "storySub": "SyncCheck · सर्वरलेस क्विज़",
     "helpHowTo": "**कैसे खेलें:** **बनाने वाले A** में एक पैक चुनें (या 25 में से **मिक्स 5**), 5 स्लाइडर (0–100) सेट करें और **जवाब लॉक कर छोटा लिंक बनाएँ** दबाकर **दोस्त B** को भेजें।",
     "helpPrivacy": "**प्राइवेसी और URL:** पैक 5 स्कोर को **6 Base64URL अक्षरों** (`#s=...`) में दबा देते हैं। मिक्स 5 `#m=...` (11 अक्षर) उपयोग करता है और अपने आप अनुवाद होता है। कस्टम सवाल `#c=...` में रहते हैं।",
-    "helpShare": "**शेयर और बदला:** डिवाइस पर बना **9:16 PNG स्टोरी कार्ड** सेव करें, टेक्स्ट कॉपी करें या **उल्टा चैलेंज भेजें** दबाकर बारी बदलें।"
+    "helpShare": "**शेयर और बदला:** डिवाइस पर बना **9:16 PNG स्टोरी कार्ड** सेव करें, टेक्स्ट कॉपी करें या **उल्टा चैलेंज भेजें** दबाकर बारी बदलें।",
+    "shareApp": "SyncCheck साझा करें",
+    "shareAppHint": "केवल साफ़ आधिकारिक लिंक साझा करता है — कोई उत्तर या नाम नहीं।",
+    "shareAppText": "SyncCheck के साथ अपनी टेलीपैथी परखें — बिना सर्वर स्पेक्ट्रम क्विज़!",
+    "shareAppCopied": "✅ ऐप लिंक कॉपी हो गया!",
+    "errorBannerTitle": "एक अप्रत्याशित त्रुटि हुई। आप रीलोड कर सकते हैं या सहेजी गई सेटिंग्स रीसेट कर सकते हैं।",
+    "errorReload": "रीलोड करें",
+    "errorReset": "सेटिंग्स रीसेट और रीलोड करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1321,7 +1419,14 @@ const messages = {
     "storySub": "SyncCheck · সার্ভারহীন কুইজ",
     "helpHowTo": "**কীভাবে খেলবে:** **প্রশ্নকর্তা A** হিসেবে একটি প্যাক বেছে নাও (অথবা ২৫টি থেকে **মিক্স ৫**), ৫টি স্লাইডার (0–100) সাজিয়ে **উত্তর প্যাক করে ছোট লিংক বানাও** চাপো এবং **বন্ধু B**-কে পাঠাও।",
     "helpPrivacy": "**গোপনীয়তা ও URL:** রেডি প্যাক ৫টি স্কোরকে **৬টি Base64URL অক্ষরে** (`#s=...`) রাখে। মিক্স ৫ ব্যবহার করে `#m=...` (১১ অক্ষর) ও নিজেই অনুবাদ হয়। কাস্টম প্রশ্ন থাকে `#c=...`-এ।",
-    "helpShare": "**শেয়ার ও পাল্টা খেলা:** ফোনেই তৈরি **9:16 PNG স্টোরি কার্ড** সেভ করো, টেক্সট কপি করো বা **পাল্টা চ্যালেঞ্জ পাঠাও** চেপে ভূমিকা বদলাও।"
+    "helpShare": "**শেয়ার ও পাল্টা খেলা:** ফোনেই তৈরি **9:16 PNG স্টোরি কার্ড** সেভ করো, টেক্সট কপি করো বা **পাল্টা চ্যালেঞ্জ পাঠাও** চেপে ভূমিকা বদলাও।",
+    "shareApp": "SyncCheck শেয়ার করুন",
+    "shareAppHint": "শুধুমাত্র পরিচ্ছন্ন অফিসিয়াল লিংক শেয়ার করে — কোনো উত্তর বা ডাকনাম থাকে না।",
+    "shareAppText": "SyncCheck দিয়ে আপনার টেলিপ্যাথি যাচাই করুন — সার্ভারহীন স্পেকট্রাম কুইজ!",
+    "shareAppCopied": "✅ অ্যাপ লিংক কপি হয়েছে!",
+    "errorBannerTitle": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে। আপনি পুনরায় লোড বা সেটিংস রিসেট করতে পারেন।",
+    "errorReload": "পুনরায় লোড",
+    "errorReset": "রিসেট করে রিলোড"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1409,7 +1514,14 @@ const messages = {
     "storySub": "SyncCheck · Kuis tanpa server",
     "helpHowTo": "**Cara main:** Sebagai **Pembuat A**, pilih satu paket (atau **Acak 5** dari 25 soal), geser 5 slider (0–100), lalu tekan **Kodekan & buat tautan pendek** untuk dikirim ke **Teman B**.",
     "helpPrivacy": "**Privasi & URL:** Paket bawaan memadatkan 5 skor menjadi **6 karakter Base64URL** (`#s=...`). Acak 5 memakai `#m=...` (11 kar.) dan otomatis diterjemahkan. Soal kustom memakai `#c=...`.",
-    "helpShare": "**Berbagi & balas:** Ekspor **PNG Story 9:16** buatan lokal, salin ringkasan teks, atau ketuk **Balas tantang balik** untuk tukar peran."
+    "helpShare": "**Berbagi & balas:** Ekspor **PNG Story 9:16** buatan lokal, salin ringkasan teks, atau ketuk **Balas tantang balik** untuk tukar peran.",
+    "shareApp": "Bagikan SyncCheck",
+    "shareAppHint": "Hanya membagikan tautan resmi bersih — tanpa jawaban atau nama panggilan.",
+    "shareAppText": "Uji telepati kalian dengan SyncCheck — kuis spektrum tanpa server!",
+    "shareAppCopied": "✅ Tautan aplikasi disalin!",
+    "errorBannerTitle": "Terjadi kesalahan tak terduga. Anda dapat memuat ulang atau mereset pengaturan.",
+    "errorReload": "Muat ulang",
+    "errorReset": "Reset & muat ulang"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1497,7 +1609,14 @@ const messages = {
     "storySub": "SyncCheck · Đố không máy chủ",
     "helpHowTo": "**Cách chơi:** Ở **Người tạo A**, chọn 1 bộ câu hỏi (hoặc **Trộn 5 câu** từ 25 câu), kéo 5 thanh trượt (0–100) rồi bấm **Mã hóa & tạo liên kết ngắn** gửi cho **Bạn B**.",
     "helpPrivacy": "**Quyền riêng tư:** Bộ có sẵn nén 5 điểm vào **6 ký tự Base64URL** (`#s=...`). Trộn 5 câu dùng `#m=...` (11 ký tự) và tự dịch. Câu tùy chỉnh dùng `#c=...`, không qua máy chủ.",
-    "helpShare": "**Chia sẻ & lật kèo:** Xuất ảnh **PNG Story 9:16** vẽ ngay trên máy, chép kết quả hoặc bấm **Đố ngược lại** để đổi vai."
+    "helpShare": "**Chia sẻ & lật kèo:** Xuất ảnh **PNG Story 9:16** vẽ ngay trên máy, chép kết quả hoặc bấm **Đố ngược lại** để đổi vai.",
+    "shareApp": "Chia sẻ SyncCheck",
+    "shareAppHint": "Chỉ chia sẻ liên kết chính thức sạch — không kèm đáp án hay biệt danh.",
+    "shareAppText": "Thử độ tâm linh tương thông cùng SyncCheck — bài quiz không cần máy chủ!",
+    "shareAppCopied": "✅ Đã sao chép liên kết!",
+    "errorBannerTitle": "Đã xảy ra lỗi không mong muốn. Bạn có thể tải lại hoặc đặt lại cài đặt.",
+    "errorReload": "Tải lại",
+    "errorReset": "Đặt lại & tải lại"
   },
   "th": {
     "name": "ไทย",
@@ -1585,7 +1704,14 @@ const messages = {
     "storySub": "SyncCheck · ควิซไร้เซิร์ฟเวอร์",
     "helpHowTo": "**วิธีเล่น:** ใน **คนตั้งคำถาม A** เลือก 1 ชุดคำถาม (หรือ **สุ่ม 5 ข้อ** จาก 25 ข้อ) เลื่อนแถบ 5 ข้อ (0–100) แล้วแตะ **เข้ารหัสและสร้างลิงก์สั้น** ส่งให้ **เพื่อน B** ทายได้เลย",
     "helpPrivacy": "**ความเป็นส่วนตัว:** ชุดมาตรฐานบีบอัดคะแนน 5 ข้อเป็น **6 ตัวอักษร Base64URL** (`#s=...`) โหมดสุ่ม 5 ข้อใช้ `#m=...` (11 ตัว) และแปลภาษาอัตโนมัติ คำถามที่แก้เองใช้ `#c=...`",
-    "helpShare": "**แชร์และท้ากลับ:** ส่งออกการ์ด **PNG 9:16** ที่วาดในเครื่อง คัดลอกสรุปผล หรือแตะ **ท้ากลับด้วยควิซของคุณ** เพื่อสลับบทบาททันที"
+    "helpShare": "**แชร์และท้ากลับ:** ส่งออกการ์ด **PNG 9:16** ที่วาดในเครื่อง คัดลอกสรุปผล หรือแตะ **ท้ากลับด้วยควิซของคุณ** เพื่อสลับบทบาททันที",
+    "shareApp": "แชร์ SyncCheck",
+    "shareAppHint": "แชร์เฉพาะลิงก์ทางการที่สะอาด ไม่มีคำตอบหรือชื่อเล่นติดไปด้วย",
+    "shareAppText": "มาลองเช็กใจตรงกันกับ SyncCheck ควิซสเปกตรัมไร้เซิร์ฟเวอร์!",
+    "shareAppCopied": "✅ คัดลอกลิงก์แอปแล้ว!",
+    "errorBannerTitle": "เกิดข้อผิดพลาดที่ไม่คาดคิด คุณสามารถโหลดซ้ำหรือรีเซ็ตการตั้งค่าที่บันทึกไว้ได้",
+    "errorReload": "โหลดซ้ำ",
+    "errorReset": "รีเซ็ตและโหลดซ้ำ"
   }
 };
 

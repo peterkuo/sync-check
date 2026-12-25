@@ -6,8 +6,13 @@
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#fdf2f8">
   <meta name="description" content="SyncCheck — Serverless URL telepathy spectrum quiz with 5 packs, Mix 5 random mode, 18 languages, and 9:16 IG story PNG export.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SyncCheck">
+  <meta property="og:description" content="Serverless URL telepathy spectrum quiz with 5 packs, Mix 5 random mode, 18 languages, and 9:16 IG story PNG export.">
   <title>SyncCheck</title>
   <!-- web:head -->
+  <meta property="og:url" content="https://peterkuo.github.io/sync-check/">
+  <meta property="og:image" content="https://peterkuo.github.io/sync-check/icons/app-512.png">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
@@ -28,7 +33,7 @@
     <div class="top-meta" dir="ltr">
       <strong class="brand-name">SyncCheck</strong>
       <span class="meta-line">
-        <small id="version">v002</small>
+        <small id="version">v003</small>
         <span class="beta-tag">· Beta</span>
         <span class="byline">by TaiOne</span>
       </span>
@@ -235,6 +240,13 @@
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="dialog-body">
+      <div class="help-share-card">
+        <button id="shareAppBtn" type="button" class="btn btn-primary btn-full">
+          <span aria-hidden="true">↗</span> <span data-text="shareApp">Share SyncCheck</span>
+        </button>
+        <p class="help-share-hint" data-text="shareAppHint">Shares the clean app link only — no quiz answers or nicknames included.</p>
+        <span id="shareAppStatus" class="help-share-status" role="status" aria-live="polite"></span>
+      </div>
       <p class="help-para" id="helpHowTo" data-text="helpHowTo"></p>
       <p class="help-para" id="helpPrivacy" data-text="helpPrivacy"></p>
       <p class="help-para" id="helpShare" data-text="helpShare"></p>
@@ -268,5 +280,13 @@
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <div class="error-banner" id="errorBanner" role="alert" hidden>
+    <p id="errorBannerText" data-text="errorBannerTitle">Something unexpected went wrong. You can reload or reset saved settings.</p>
+    <div class="error-actions">
+      <button type="button" class="btn btn-secondary" id="errorReloadBtn" data-text="errorReload">Reload</button>
+      <button type="button" class="btn btn-ghost" id="errorResetBtn" data-text="errorReset">Reset settings &amp; reload</button>
+    </div>
+  </div>
 </body>
 </html>

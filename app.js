@@ -7,7 +7,59 @@
   const LANG_KEY = 'sync-check.language';
   const SOUND_KEY = 'sync-check.sound';
   const DRAFT_KEY = 'sync-check.draft';
+  const SCHEMA_VERSION = 1;
+  const OFFICIAL_APP_URL = 'https://peterkuo.github.io/sync-check/';
   const TOTAL_QS = PACK_META.length * 5;
+
+  /* ========================
+     1b. GLOBAL ERROR ESCAPE HATCH
+     ======================== */
+  let errorBannerShown = false;
+  function clearSavedSettings() {
+    try { localStorage.removeItem(LANG_KEY); } catch {}
+    try { localStorage.removeItem(SOUND_KEY); } catch {}
+    try { localStorage.removeItem(DRAFT_KEY); } catch {}
+  }
+
+  function showErrorFallback() {
+    if (errorBannerShown) return;
+    errorBannerShown = true;
+    const banner = document.getElementById('errorBanner');
+    if (!banner) return;
+    try {
+      const langKey = typeof activeLang === 'function' ? activeLang() : 'en';
+      const dict = typeof messages === 'object' && messages[langKey] ? messages[langKey] : null;
+      if (dict) {
+        const msgEl = document.getElementById('errorBannerText');
+        const reloadEl = document.getElementById('errorReloadBtn');
+        const resetEl = document.getElementById('errorResetBtn');
+        if (msgEl && dict.errorBannerTitle) msgEl.textContent = dict.errorBannerTitle;
+        if (reloadEl && dict.errorReload) reloadEl.textContent = dict.errorReload;
+        if (resetEl && dict.errorReset) resetEl.textContent = dict.errorReset;
+      }
+    } catch {}
+    const reloadBtn = document.getElementById('errorReloadBtn');
+    const resetBtn = document.getElementById('errorResetBtn');
+    if (reloadBtn && !reloadBtn.dataset.bound) {
+      reloadBtn.dataset.bound = '1';
+      reloadBtn.addEventListener('click', () => history.go(0));
+    }
+    if (resetBtn && !resetBtn.dataset.bound) {
+      resetBtn.dataset.bound = '1';
+      resetBtn.addEventListener('click', () => {
+        clearSavedSettings();
+        history.go(0);
+      });
+    }
+    banner.hidden = false;
+  }
+
+  window.addEventListener('error', () => showErrorFallback());
+  window.addEventListener('unhandledrejection', () => showErrorFallback());
+
+  function prefersReducedMotion() {
+    return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
 
   /* ========================
      2. ULTRA-SHORT URL HASH CODEC
@@ -289,6 +341,8 @@
       if (!raw) return;
       const d = JSON.parse(raw);
       if (!d || typeof d !== 'object') return;
+      // Support legacy v0 (missing schemaVersion) and v1; safely ignore unknown future schemas
+      if (d.schemaVersion !== undefined && d.schemaVersion !== SCHEMA_VERSION) return;
       if (Number.isInteger(d.packId) && d.packId >= 0 && d.packId < PACK_META.length) {
         state.packId = d.packId;
       }
@@ -305,7 +359,7 @@
       if (Array.isArray(d.creatorVals) && d.creatorVals.length === 5) {
         state.creatorVals = d.creatorVals.map(clampScore);
       } else {
-        state.creatorVals = state.isMix
+        state.creatorVals = state.isMix && state.mixIndices
           ? defaultValsForMix(state.mixIndices)
           : [...PACK_META[state.packId].defaults];
       }
@@ -322,6 +376,7 @@
   function saveDraft() {
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify({
+        schemaVersion: SCHEMA_VERSION,
         packId: state.packId,
         isMix: state.isMix,
         mixIndices: state.mixIndices,
@@ -370,7 +425,7 @@
   const storyModal = el('storyModal');
   const shareStoryBtn = el('shareStoryBtn');
 
-  el('version').textContent = typeof RELEASE === 'string' ? RELEASE : 'v002';
+  el('version').textContent = typeof RELEASE === 'string' ? RELEASE : 'v003';
 
   // Populate all 18 languages (Auto + native names)
   languageSelect.add(new Option('', 'auto'));
@@ -383,7 +438,17 @@
     toastEl.textContent = msg;
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  }
+
+  let shareStatusTimer = null;
+  function showShareStatus(msg) {
+    const statusEl = el('shareAppStatus');
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    statusEl.classList.add('show');
+    clearTimeout(shareStatusTimer);
+    shareStatusTimer = setTimeout(() => statusEl.classList.remove('show'), 1800);
   }
 
   function renderRichParagraph(node, text) {
@@ -451,7 +516,7 @@
     chipB.className = 'role-chip' + (v === 'guesser' ? ' active-b' : '');
     chipR.className = 'role-chip' + (v === 'result' ? ' active-r' : '');
 
-    if (scroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (scroll) window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
   /* ========================
@@ -900,7 +965,7 @@
     el('legendA').textContent = `${nameA} · ${t.realAns}`;
     el('legendB').textContent = `${nameB} · ${t.guessAns}`;
 
-    if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (animate && !prefersReducedMotion()) {
       animateScore(res.score);
       playChime();
       if (res.score >= 65) launchConfetti();
@@ -1230,28 +1295,28 @@
   /* ========================
      12. CLIPBOARD HELPER
      ======================== */
-  function fallbackCopy(text, okMsg) {
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.opacity = '0';
-    document.body.append(ta);
-    ta.select();
-    let copied = false;
-    try { copied = document.execCommand('copy'); } catch {}
-    ta.remove();
-    showToast(copied ? okMsg : messages[state.lang].copyFailed);
-  }
-
-  function copyText(text, okMsg) {
+  function copyText(text, okMsg, onDone) {
+    const done = ok => {
+      showToast(ok ? okMsg : messages[state.lang].copyFailed);
+      if (typeof onDone === 'function') onDone(ok);
+    };
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch {}
+      ta.remove();
+      done(copied);
+    };
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(
-        () => showToast(okMsg),
-        () => fallbackCopy(text, okMsg)
-      );
+      navigator.clipboard.writeText(text).then(() => done(true), fallback);
     } else {
-      fallbackCopy(text, okMsg);
+      fallback();
     }
   }
 
@@ -1281,6 +1346,26 @@
   });
 
   el('help').onclick = () => helpDialog.showModal();
+
+  const shareAppBtn = el('shareAppBtn');
+  if (shareAppBtn) {
+    shareAppBtn.addEventListener('click', async () => {
+      const t = messages[state.lang];
+      const cleanUrl = OFFICIAL_APP_URL;
+      if (typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title: 'SyncCheck', text: t.shareAppText, url: cleanUrl });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyText(cleanUrl, t.shareAppCopied, ok => {
+        showShareStatus(ok ? t.shareAppCopied : t.copyFailed);
+      });
+      playTone(640, 0.05);
+    });
+  }
 
   el('soundToggle').addEventListener('click', () => {
     soundOn = !soundOn;
@@ -1339,7 +1424,7 @@
     shareBox.classList.remove('hidden');
     updateShareBoxUI();
     playChime();
-    shareBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    shareBox.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
   });
 
   el('copyLinkBtn').addEventListener('click', () => {
@@ -1422,7 +1507,9 @@
       } catch {}
     }
 
+    lastFocusBeforeModal = document.activeElement;
     storyModal.classList.add('open');
+    el('closeModalBtn').focus({ preventScroll: true });
     playTone(680, 0.07);
   });
 
@@ -1437,14 +1524,29 @@
     } catch {}
   });
 
+  let lastFocusBeforeModal = null;
   function closeStoryModal() {
     storyModal.classList.remove('open');
+    if (lastFocusBeforeModal && typeof lastFocusBeforeModal.focus === 'function') {
+      lastFocusBeforeModal.focus({ preventScroll: true });
+      lastFocusBeforeModal = null;
+    }
   }
   el('closeModalBtn').addEventListener('click', closeStoryModal);
   el('closeModalBtn2').addEventListener('click', closeStoryModal);
   storyModal.addEventListener('click', e => { if (e.target === storyModal) closeStoryModal(); });
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && storyModal.classList.contains('open')) closeStoryModal();
+    if (e.key === 'Escape' && storyModal.classList.contains('open')) {
+      closeStoryModal();
+      return;
+    }
+    if (e.key === '?' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const tag = e.target && e.target.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+      if (helpDialog.open || storyModal.classList.contains('open')) return;
+      e.preventDefault();
+      helpDialog.showModal();
+    }
   });
 
   el('counterBtn').addEventListener('click', () => {
@@ -1514,15 +1616,19 @@
   /* ========================
      14. INIT
      ======================== */
-  loadDraft();
-  creatorNameInput.value = state.creatorName;
-  applyI18n();
+  try {
+    loadDraft();
+    creatorNameInput.value = state.creatorName;
+    applyI18n();
 
-  const incoming = parseQuizHash(location.hash);
-  if (incoming) {
-    state.generatedHash = location.hash;
-    enterGuesserMode(incoming);
-  } else {
-    setView('creator', false);
+    const incoming = parseQuizHash(location.hash);
+    if (incoming) {
+      state.generatedHash = location.hash;
+      enterGuesserMode(incoming);
+    } else {
+      setView('creator', false);
+    }
+  } catch {
+    showErrorFallback();
   }
 })();

@@ -409,3 +409,43 @@ test('qr.js helper must be called directly instead of QrEncode.encodeQR', () => 
     assert.doesNotMatch(read(file), /\bQrEncode\.encodeQR\b/, file + ' must call QrEncode(url, ...) directly');
   }
 });
+
+test('R2 baseline: OG meta, shared design tokens, schemaVersion, error escape hatch, R053 Help share, CI', () => {
+  const html = read('index.html');
+  const css = read('style.css');
+  const js = read('app.js');
+  const offline = read('offline.html');
+
+  // Open Graph metadata
+  for (const prop of ['og:type', 'og:title', 'og:description', 'og:url', 'og:image']) {
+    assert.match(html, new RegExp(`property="${prop}"`), 'Missing ' + prop);
+  }
+  assert.match(html, /property="og:type" content="website"/);
+
+  // Shared CSS Design Tokens + reduced motion + 44px tap targets
+  for (const tok of ['--bg:', '--surface:', '--ink:', '--accent:', '--line:', '--radius:', '--tap-min: 44px']) {
+    assert.ok(css.includes(tok), 'Missing CSS token ' + tok);
+  }
+  assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*scroll-behavior:\s*auto/);
+
+  // Defensive frontend: schemaVersion, no localStorage.clear, global error escape hatch
+  assert.match(js, /const SCHEMA_VERSION = \d+;/);
+  assert.match(js, /schemaVersion:\s*SCHEMA_VERSION/);
+  assert.doesNotMatch(js, /localStorage\.clear\s*\(/);
+  assert.match(js, /addEventListener\('error'/);
+  assert.match(js, /addEventListener\('unhandledrejection'/);
+  assert.match(html, /id="errorBanner"[^>]*hidden/);
+  assert.match(html, /id="errorReloadBtn"/);
+  assert.match(html, /id="errorResetBtn"/);
+
+  // R053 Help-top share button + unified micro-interaction contract
+  assert.match(html, /<dialog\b[^>]*id="helpDialog"[\s\S]*?id="shareAppBtn"[\s\S]*?id="helpHowTo"/);
+  assert.ok(offline.includes('id="shareAppBtn"'), 'offline.html must include R053 share button');
+  assert.match(js, /navigator\.share/);
+  assert.match(js, /1800/); // 1.8s toast & share status fade
+  assert.match(js, /e\.key === '\?'/);
+
+  // GitHub Actions CI + smoke script
+  assert.ok(existsSync('.github/workflows/verify.yml'), 'Missing verify.yml workflow');
+  assert.ok(existsSync('tools/smoke.mjs'), 'Missing tools/smoke.mjs');
+});
