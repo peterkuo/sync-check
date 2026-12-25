@@ -29,7 +29,9 @@
 - 2026-12-25：依 `webapp-kit` 最新範本建立（含 `.webapp-kit` 基準、`docs/WEBAPP-RULES.md` 快照）。已套用 R034 說明分段粗體、R042 純文字 `by TaiOne` 與底部清單連結、R053 分享歸類、`--top-gap` 安全區留白、Beta 標記與 GoatCounter `/sync-check/` 隔離。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- （待本輪發布與同步完成後更新回條狀態）
+- **Local 測試清單（`webapp-kit/catalog.local` / `webApps.html`）**：已執行 `node tools/catalog.mjs --add sync-check "SyncCheck"` 並完成 `--refresh` 登記。
+- **GitHub 公開目錄（`peterkuo/webApps`）**：已於 **`v109`**（收錄提交 `bf87123`、發布提交 `f11be06`）新增 `sync-check`（`app43` / 第 44 款、`Beta` 標記、分類 `fun`、18 語系簡介、中英展示頁與 `sitemap.xml`），`webApps/tools/verify.mjs` **36/36 PASS**。
+- **主站 Sitemap 同步（R044）**：`pending`（因本機 DNS 目前將 `*.github.io` 解析至 `202.39.62.156` 導致連線逾時，無法完成 HTTP 內容比對與觸發）。恢復正常 DNS/網路後可於乾淨的 `webApps` `main` 重跑 `node tools/publish.mjs` 補齊，不重複升版。
 
 ## 本機預覽、測試、建置及發布指令
 ```sh
@@ -41,12 +43,14 @@ node tools/preview.mjs
 - 發布：於乾淨 `main` 執行 `node tools/publish.mjs`（或從共用庫協調鎖內推送與同步 `webApps`）。
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 儲存庫：`https://github.com/peterkuo/sync-check`（Public，分支 `main`）
-- Pages 來源：`main` / `/`
+- 儲存庫：`https://github.com/peterkuo/sync-check`（Public，分支 `main`，首發交付提交 `c7f0ce7f083f042f486d2a8febb77fe3f591bc55`）
+- Pages 來源：`main` / `/`（`https_enforced: true`）
 - 正式網址：`https://peterkuo.github.io/sync-check/`
+- GitHub Pages Deployment API：`id: 8833069006`，`state: success`，`updated_at: 2026-12-25T00:25:38Z`
 
 ## 如何查核線上版本與本機待發布內容
-- 正式站比對 `version.js` 與 `index.html`，確認與 `git rev-parse HEAD` / `git ls-remote origin refs/heads/main` 一致。
+- 正式站比對 `version.js`（`v001`）與 `index.html`（`v001 · Beta by TaiOne`），確認與 `git rev-parse HEAD` / `git ls-remote origin refs/heads/main` 一致。
+- **本機驗證備註**：2026-12-25 本機 DNS 將 `peterkuo.github.io` 解析至 `202.39.62.156`（非 GitHub Pages 標準 IP `185.199.108-111.153`），直連 HTTPS 逾時；請於手機或正常網路環境開啟正式網址覆核實機畫面。
 
 ## 統計、搜尋驗證及索引狀態
 - GoatCounter 端點：`https://taione.goatcounter.com/count`，固定路徑 `/sync-check/`，排除 URL query 與 hash（後台收件須獨立查驗）。
