@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#fdf2f8">
+  <meta name="description" content="SyncCheck — Serverless URL telepathy spectrum quiz. Compress 5 slider answers into a tiny link, challenge friends to blind-guess, and export a 9:16 IG story card.">
+  <title>SyncCheck</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <header class="top-bar">
+    <div class="top-meta" dir="ltr">
+      <strong class="brand-name">SyncCheck</strong>
+      <span class="meta-line">
+        <small id="version">v001</small>
+        <span class="beta-tag">· Beta</span>
+        <span class="byline">by TaiOne</span>
+      </span>
+    </div>
+    <div class="top-actions">
+      <button id="soundToggle" type="button" class="top-pill icon-pill" aria-pressed="true" aria-label="Sound">🔊</button>
+      <select id="language" class="top-pill lang-select" aria-label="Language"></select>
+      <button id="help" type="button" class="top-pill icon-pill help-pill" aria-label="Help" aria-haspopup="dialog">?</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <section class="hero">
+      <div class="brand-pill">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span data-text="badge">Serverless URL Telepathy Quiz</span>
+      </div>
+      <h1>SyncCheck</h1>
+      <p data-text="subtitle">Compress your 5 spectrum answers into a tiny URL hash, send it to your partner or bestie, and expose your true sync score in 30s!</p>
+
+      <div class="role-strip" role="list">
+        <span class="role-chip active-a" id="chipA" role="listitem" data-text="stepA">1. Creator A</span>
+        <span class="role-chip" id="chipB" role="listitem" data-text="stepB">2. Friend B Guess</span>
+        <span class="role-chip" id="chipR" role="listitem" data-text="stepR">3. Sync Card</span>
+      </div>
+    </section>
+
+    <!-- VIEW 1: CREATOR A -->
+    <section id="viewCreator">
+      <div class="card">
+        <div class="card-header">
+          <span class="section-label">✨ <span data-text="choosePack">Pick a Spicy Pack (tap ✏️ to customize)</span></span>
+          <div class="header-mini-actions">
+            <button type="button" class="mini-pill" id="resetPackBtn">↺ <span data-text="resetDefaults">Reset</span></button>
+            <button type="button" class="mini-pill" id="randomizeABtn">🎲 <span data-text="randomFill">Shuffle</span></button>
+          </div>
+        </div>
+
+        <div class="pack-grid" id="packGrid"></div>
+
+        <div class="name-row">
+          <label for="creatorName" data-text="yourNick">Your Nickname</label>
+          <input id="creatorName" class="name-input" type="text" maxlength="12" placeholder="Momo" autocomplete="off">
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="section-label">🎚️ <span data-text="setAnswers">Slide to set your real answers</span></span>
+          <span class="muted-note" data-text="dragHint">Anywhere 0 ↔ 100</span>
+        </div>
+
+        <div class="q-list" id="creatorQList"></div>
+
+        <div class="cta-wrap">
+          <button type="button" class="btn btn-primary btn-full" id="generateBtn">
+            🔗 <span data-text="genLink">Encode Answers &amp; Generate Short Link</span>
+          </button>
+        </div>
+
+        <div class="share-box hidden" id="shareBox">
+          <div class="share-head">
+            <strong class="share-title" data-text="linkReady">🎉 Quiz Packed into URL!</strong>
+            <span class="hash-pill" id="hashLenBadge">Hash 15 chars · Serverless</span>
+          </div>
+          <div class="url-preview">
+            <span class="url-text" id="urlPreviewText"></span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-ghost" id="copyLinkBtn">
+              📋 <span data-text="copyLink">Copy Quiz Link</span>
+            </button>
+            <button type="button" class="btn btn-secondary" id="simulateBBtn">
+              🧪 <span data-text="simB">Test as Friend B Right Now</span>
+            </button>
+          </div>
+          <p class="share-note" data-text="hashPrivacyNote">Answers live solely inside the URL fragment (#). Nothing is uploaded to any server.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: GUESSER B -->
+    <section id="viewGuesser" class="hidden">
+      <div class="card">
+        <div class="guess-hero">
+          <div class="guess-avatar" id="guesserAvatar">M</div>
+          <h2 id="guesserHeading">Momo challenged your telepathy!</h2>
+          <p id="guesserSub">Slide the pointer to guess where Momo actually lands on these 5 spectrums</p>
+        </div>
+
+        <div class="name-row guesser-name-row">
+          <label for="guesserName" data-text="guesserNick">Your Nickname</label>
+          <input id="guesserName" class="name-input" type="text" maxlength="12" placeholder="Alex" autocomplete="off">
+        </div>
+
+        <div class="progress-bar-wrap">
+          <div class="progress-dots" id="progressDots"></div>
+          <span class="progress-label" id="progressLabel">1 / 5</span>
+        </div>
+
+        <div class="focus-q-card" id="focusQCard">
+          <div class="focus-top">
+            <span class="q-num mode-b" id="bQNum">1</span>
+            <button type="button" class="mini-pill" id="quickGuessBtn">⚡ <span data-text="quickDemo">Lucky Guess</span></button>
+          </div>
+          <div class="focus-q-title" id="bQTitle"></div>
+
+          <div class="live-readout">
+            <span class="big-num" id="bBigVal">50</span>
+            <span class="feel-tag" id="bFeelTag">Dead Center</span>
+          </div>
+
+          <div class="slider-wrap">
+            <input type="range" min="0" max="100" value="50" class="spectrum-range mode-b" id="bSlider" aria-label="Guess slider">
+            <div class="poles">
+              <span class="pole-left" id="bPoleLeft"></span>
+              <span class="pole-right" id="bPoleRight"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn btn-ghost btn-prev" id="bPrevBtn">
+            ← <span data-text="prevQ">Prev</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="bNextBtn">
+            <span data-text="nextQ">Next</span> →
+          </button>
+        </div>
+
+        <div class="center-action">
+          <button type="button" class="mini-pill" id="backToCreatorBtn">
+            ← <span data-text="backEdit">Back to Creator A</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RESULT CARD -->
+    <section id="viewResult" class="hidden">
+      <div class="result-banner">
+        <div class="result-pair" id="resultPair">Momo ✕ Alex</div>
+        <div class="score-big" id="scoreBig">0%</div>
+        <div class="tier-badge" id="tierBadge">💘 Soulmates</div>
+        <div class="roast-box" id="roastBox"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="section-label">📊 <span data-text="spectrumReveal">5-Question Spectrum Overlay</span></span>
+          <span class="muted-note" id="resultPackLabel"></span>
+        </div>
+
+        <div class="legend-row">
+          <span class="legend-item"><span class="dot-a" aria-hidden="true"></span> <span id="legendA">Momo Real Answer</span></span>
+          <span class="legend-item"><span class="dot-b" aria-hidden="true"></span> <span id="legendB">Alex Guessed</span></span>
+        </div>
+
+        <div id="compareList"></div>
+
+        <div class="btn-row result-cta-row">
+          <button type="button" class="btn btn-primary" id="exportStoryBtn">
+            📸 <span data-text="exportIG">Export 9:16 IG Story Card</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="counterBtn">
+            ⚔️ <span data-text="counterAttack">Counter-Quiz Them</span>
+          </button>
+        </div>
+
+        <div class="result-sub-actions">
+          <button type="button" class="mini-pill" id="replayGuessBtn">🔄 <span data-text="retryGuess">Guess Again</span></button>
+          <button type="button" class="mini-pill" id="copyScoreTextBtn">💬 <span data-text="copyResult">Copy Score Text</span></button>
+          <button type="button" class="mini-pill" id="copyQuizFromResultBtn">🔗 <span data-text="copyLink">Copy Quiz Link</span></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 9:16 Story Preview Modal -->
+  <div class="modal-backdrop" id="storyModal" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <strong id="storyModalTitle" data-text="storyReady">📸 9:16 IG Story Card Ready</strong>
+        <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close">✕</button>
+      </div>
+      <img id="storyImg" class="story-preview-img" alt="SyncCheck Story Card">
+      <p class="story-hint" data-text="iosSaveHint">On iPhone/iPad Safari, you can also long-press the card to save to Photos.</p>
+      <div class="btn-row modal-btns">
+        <a id="downloadStoryLink" class="btn btn-primary" download="synccheck-story.png">
+          ⬇️ <span data-text="downloadPng">Download PNG</span>
+        </a>
+        <button type="button" class="btn btn-secondary hidden" id="shareStoryBtn">
+          📤 <span data-text="shareImage">Share Image</span>
+        </button>
+        <button type="button" class="btn btn-ghost" id="closeModalBtn2" data-text="close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Help & Info Dialog -->
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <div class="dialog-body">
+      <p class="help-para" id="helpHowTo" data-text="helpHowTo"></p>
+      <p class="help-para" id="helpPrivacy" data-text="helpPrivacy"></p>
+      <p class="help-para" id="helpShare" data-text="helpShare"></p>
+      <!-- web:install -->
+      <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+      <p data-text="browserUpdates"></p>
+      <span id="updateStatus" role="status"></span>
+      <a id="offline" href="./offline.html" download="sync-check.html">
+        <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+      </a>
+      <p data-text="downloadHelp"></p>
+      <details id="versions">
+        <summary data-text="pastTitle">Version history</summary>
+        <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+        <p data-text="pastHint"></p>
+        <p id="versionNotice" role="status" hidden></p>
+        <ul id="pastVersions"></ul>
+        <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+      </details>
+      <h3>iPhone / iPad</h3>
+      <p data-text="installApple"></p>
+      <h3>Android</h3>
+      <p data-text="installAndroid"></p>
+      <!-- /web:install -->
+      <footer>
+        <p data-text="author"></p>
+        <a id="moreApps" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">View more apps by TaiOne ↗</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </footer>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
