@@ -10,6 +10,7 @@
   const SCHEMA_VERSION = 1;
   const OFFICIAL_APP_URL = 'https://peterkuo.github.io/sync-check/';
   const TOTAL_QS = PACK_META.length * 5;
+  const SVG_NS = 'http://www.w3.org/2000/svg';
 
   /* ========================
      1b. GLOBAL ERROR ESCAPE HATCH
@@ -329,6 +330,7 @@
     editingIdx: -1,
     generatedHash: '',
     activeQuiz: null,
+    enteredFromExternal: false,
     guessVals: [50, 50, 50, 50, 50],
     guessStep: 0,
     dirty: false,
@@ -401,11 +403,24 @@
     return langPacks[pid].questions.map(entry => ({ q: entry.q, l: entry.l, r: entry.r }));
   }
 
+  // Fill any accidentally cleared custom question fields from defaults so custom edits are never silently dropped.
+  function resolveCustomQs(packId, customQs, mixIndices) {
+    if (!state.customEdited || !Array.isArray(customQs) || customQs.length !== 5) return null;
+    const baseQs = getQuestionsFor(packId, null, mixIndices);
+    return customQs.map((item, i) => {
+      const def = baseQs[i] || { q: `Q${i + 1}`, l: '0', r: '100' };
+      const q = String(item?.q ?? '').trim().slice(0, 36) || def.q;
+      const l = String(item?.l ?? '').trim().slice(0, 20) || def.l;
+      const r = String(item?.r ?? '').trim().slice(0, 20) || def.r;
+      return { q, l, r };
+    });
+  }
+
   // Expose safe update guard for site.js (never force-reload mid-quiz)
   window.syncCheckCanUpdate = () => state.view === 'creator' && !state.dirty;
 
   /* ========================
-     6. DOM HELPERS
+     6. DOM & SVG HELPERS
      ======================== */
   const el = id => document.getElementById(id);
   const languageSelect = el('language');
@@ -413,19 +428,18 @@
   const viewCreator = el('viewCreator');
   const viewGuesser = el('viewGuesser');
   const viewResult = el('viewResult');
-  const chipA = el('chipA');
-  const chipB = el('chipB');
-  const chipR = el('chipR');
   const packGrid = el('packGrid');
   const creatorQList = el('creatorQList');
   const creatorNameInput = el('creatorName');
   const guesserNameInput = el('guesserName');
   const shareBox = el('shareBox');
   const toastEl = el('toast');
+  const toastTextEl = el('toastText');
+  const toastUndoBtn = el('toastUndoBtn');
   const storyModal = el('storyModal');
   const shareStoryBtn = el('shareStoryBtn');
 
-  el('version').textContent = typeof RELEASE === 'string' ? RELEASE : 'v003';
+  el('version').textContent = typeof RELEASE === 'string' ? RELEASE : 'v005';
 
   // Populate all 18 languages (Auto + native names)
   languageSelect.add(new Option('', 'auto'));
@@ -433,12 +447,102 @@
     languageSelect.add(new Option(locale.name, code));
   }
 
+  function makeSvgIcon(paths) {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('class', 'ui-ico');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    for (const def of paths) {
+      const node = document.createElementNS(SVG_NS, def.tag);
+      for (const [k, v] of Object.entries(def.attrs)) node.setAttribute(k, v);
+      svg.append(node);
+    }
+    return svg;
+  }
+
+  const ICON_SOUND_ON = [
+    { tag: 'polygon', attrs: { points: '11 5 6 9 2 9 2 15 6 15 11 19 11 5' } },
+    { tag: 'path', attrs: { d: 'M15.54 8.46a5 5 0 0 1 0 7.07' } },
+    { tag: 'path', attrs: { d: 'M19.07 4.93a10 10 0 0 1 0 14.14' } }
+  ];
+  const ICON_SOUND_OFF = [
+    { tag: 'polygon', attrs: { points: '11 5 6 9 2 9 2 15 6 15 11 19 11 5' } },
+    { tag: 'line', attrs: { x1: '23', y1: '9', x2: '17', y2: '15' } },
+    { tag: 'line', attrs: { x1: '17', y1: '9', x2: '23', y2: '15' } }
+  ];
+  const ICON_EDIT = [
+    { tag: 'path', attrs: { d: 'M12 20h9' } },
+    { tag: 'path', attrs: { d: 'M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z' } }
+  ];
+  const ICON_CHECK = [
+    { tag: 'polyline', attrs: { points: '20 6 9 17 4 12' } }
+  ];
+
+  // Top Layer Toast (R098) with optional Undo action (R099)
   let toastTimer = null;
-  function showToast(msg) {
-    toastEl.textContent = msg;
+  let activeUndoHandler = null;
+
+  function hideToast() {
+    clearTimeout(toastTimer);
+    activeUndoHandler = null;
+    toastEl.classList.remove('show');
+    toastUndoBtn.classList.add('hidden');
+    try {
+      if (typeof toastEl.hidePopover === 'function' && toastEl.matches(':popover-open')) {
+        toastEl.hidePopover();
+      }
+    } catch {}
+  }
+
+  function showToast(msg, opts = {}) {
+    toastTextEl.textContent = msg;
+    activeUndoHandler = typeof opts.onUndo === 'function' ? opts.onUndo : null;
+    toastUndoBtn.classList.toggle('hidden', !activeUndoHandler);
+    try {
+      if (typeof toastEl.showPopover === 'function' && !toastEl.matches(':popover-open')) {
+        toastEl.showPopover();
+      }
+    } catch {}
     toastEl.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+    const dur = activeUndoHandler ? 4500 : 1800;
+    toastTimer = setTimeout(hideToast, dur);
+  }
+
+  toastUndoBtn.addEventListener('click', () => {
+    const fn = activeUndoHandler;
+    hideToast();
+    if (fn) fn();
+  });
+
+  function captureCreatorSnapshot() {
+    return {
+      packId: state.packId,
+      isMix: state.isMix,
+      mixIndices: state.mixIndices ? [...state.mixIndices] : null,
+      creatorVals: [...state.creatorVals],
+      customEdited: state.customEdited,
+      customQs: state.customQs ? state.customQs.map(q => ({ ...q })) : null,
+      editingIdx: state.editingIdx,
+      dirty: state.dirty
+    };
+  }
+
+  function restoreCreatorSnapshot(snap) {
+    if (!snap) return;
+    state.packId = snap.packId;
+    state.isMix = snap.isMix;
+    state.mixIndices = snap.mixIndices ? [...snap.mixIndices] : null;
+    state.creatorVals = [...snap.creatorVals];
+    state.customEdited = snap.customEdited;
+    state.customQs = snap.customQs ? snap.customQs.map(q => ({ ...q })) : null;
+    state.editingIdx = snap.editingIdx;
+    state.dirty = snap.dirty;
+    shareBox.classList.add('hidden');
+    saveDraft();
+    renderPacks();
+    renderCreatorQuestions();
+    playTone(540, 0.05);
   }
 
   let shareStatusTimer = null;
@@ -468,7 +572,7 @@
   function updateSoundButton() {
     const t = messages[state.lang];
     const btn = el('soundToggle');
-    btn.textContent = soundOn ? '🔊' : '🔇';
+    btn.replaceChildren(makeSvgIcon(soundOn ? ICON_SOUND_ON : ICON_SOUND_OFF));
     btn.setAttribute('aria-pressed', String(soundOn));
     btn.setAttribute('aria-label', soundOn ? t.soundOn : t.soundOff);
     btn.title = soundOn ? t.soundOn : t.soundOff;
@@ -503,7 +607,6 @@
     renderCreatorQuestions();
     if (state.view === 'guesser') renderGuesser();
     if (state.view === 'result') renderResult(false);
-    if (!shareBox.classList.contains('hidden')) updateShareBoxUI();
   }
 
   function setView(v, scroll = true) {
@@ -512,30 +615,36 @@
     viewGuesser.classList.toggle('hidden', v !== 'guesser');
     viewResult.classList.toggle('hidden', v !== 'result');
 
-    chipA.className = 'role-chip' + (v === 'creator' ? ' active-a' : '');
-    chipB.className = 'role-chip' + (v === 'guesser' ? ' active-b' : '');
-    chipR.className = 'role-chip' + (v === 'result' ? ' active-r' : '');
-
     if (scroll) window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
   }
 
   /* ========================
      7. CREATOR A RENDERING
      ======================== */
-  function refreshGeneratedHashIfOpen() {
-    if (shareBox.classList.contains('hidden')) return;
+  function buildCurrentCreatorHash() {
     const creator = sanitizeName(state.creatorName, 'Momo');
-    state.generatedHash = buildQuizHash(
+    const safeCustom = resolveCustomQs(
+      state.packId,
+      state.customQs,
+      state.isMix ? state.mixIndices : null
+    );
+    return buildQuizHash(
       state.packId,
       state.creatorVals,
       creator,
-      state.customEdited ? state.customQs : null,
+      safeCustom,
       state.isMix ? state.mixIndices : null
     );
-    updateShareBoxUI();
+  }
+
+  function refreshGeneratedHashIfOpen() {
+    if (shareBox.classList.contains('hidden')) return;
+    state.generatedHash = buildCurrentCreatorHash();
   }
 
   function activateMixMode() {
+    const shouldOfferUndo = state.dirty || state.customEdited;
+    const prevSnap = shouldOfferUndo ? captureCreatorSnapshot() : null;
     const indices = drawMixIndices();
     state.isMix = true;
     state.mixIndices = indices;
@@ -550,6 +659,11 @@
     setTimeout(() => playTone(740, 0.06), 55);
     renderPacks();
     renderCreatorQuestions();
+    if (prevSnap) {
+      showToast(messages[state.lang].packSwitched, {
+        onUndo: () => restoreCreatorSnapshot(prevSnap)
+      });
+    }
   }
 
   function buildPackButton(emoji, name, desc, selected, extraClass, onClick) {
@@ -590,6 +704,9 @@
         !state.isMix && p.id === state.packId,
         '',
         () => {
+          if (!state.isMix && p.id === state.packId && !state.customEdited) return;
+          const shouldOfferUndo = state.dirty || state.customEdited;
+          const prevSnap = shouldOfferUndo ? captureCreatorSnapshot() : null;
           state.packId = p.id;
           state.isMix = false;
           state.mixIndices = null;
@@ -597,12 +714,17 @@
           state.customEdited = false;
           state.customQs = null;
           state.editingIdx = -1;
-          state.dirty = true;
+          state.dirty = false;
           shareBox.classList.add('hidden');
           saveDraft();
           playTone(540, 0.05);
           renderPacks();
           renderCreatorQuestions();
+          if (prevSnap) {
+            showToast(messages[state.lang].packSwitched, {
+              onUndo: () => restoreCreatorSnapshot(prevSnap)
+            });
+          }
         }
       ));
     }
@@ -667,11 +789,11 @@
 
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
-      editBtn.className = 'icon-btn';
+      editBtn.className = 'icon-btn' + (isEditing ? ' is-editing' : '');
       editBtn.setAttribute('aria-label', `${t.editBtnTitle} ${i + 1}`);
       editBtn.setAttribute('aria-expanded', String(isEditing));
       editBtn.title = t.editBtnTitle;
-      editBtn.textContent = isEditing ? '✓' : '✏️';
+      editBtn.replaceChildren(makeSvgIcon(isEditing ? ICON_CHECK : ICON_EDIT));
       editBtn.addEventListener('click', () => {
         state.editingIdx = state.editingIdx === i ? -1 : i;
         renderCreatorQuestions();
@@ -805,29 +927,14 @@
     });
   }
 
-  function updateShareBoxUI() {
-    const t = messages[state.lang];
-    const baseUrl = location.href.split('#')[0];
-    const shortBase = baseUrl.length > 34 ? '…/' + baseUrl.split('/').filter(Boolean).pop() : baseUrl;
-    const preview = el('urlPreviewText');
-    const hashSpan = document.createElement('span');
-    hashSpan.className = 'hash-highlight';
-    hashSpan.textContent = state.generatedHash;
-    preview.replaceChildren(document.createTextNode(shortBase), hashSpan);
-
-    const len = state.generatedHash.length;
-    el('hashLenBadge').textContent = state.customEdited
-      ? t.customBadge.replace('{n}', String(len))
-      : t.hashBadge.replace('{n}', String(len));
-  }
-
   /* ========================
      8. GUESSER B FLOW
      ======================== */
   let lastBTick = 5;
 
-  function enterGuesserMode(quizObj) {
+  function enterGuesserMode(quizObj, fromExternal = false) {
     state.activeQuiz = quizObj;
+    state.enteredFromExternal = Boolean(fromExternal);
     state.guessVals = [50, 50, 50, 50, 50];
     state.guessStep = 0;
     lastBTick = 5;
@@ -898,6 +1005,11 @@
     } else {
       nextBtn.textContent = state.lang === 'ar' ? `← ${t.nextQ}` : `${t.nextQ} →`;
     }
+
+    const backLabel = el('backToCreatorText');
+    if (backLabel) {
+      backLabel.textContent = state.enteredFromExternal ? t.makeOwnQuiz : t.backEdit;
+    }
   }
 
   /* ========================
@@ -956,11 +1068,11 @@
 
     if (quiz.mixIndices) {
       const mixCopy = MIX_META[state.lang] || MIX_META.en;
-      el('resultPackLabel').textContent = `🎲 ${mixCopy.name}`;
+      el('resultPackLabel').textContent = mixCopy.name;
     } else {
       const pid = Math.max(0, Math.min(PACK_META.length - 1, quiz.packId));
       const langPacks = PACK_I18N[state.lang] || PACK_I18N.en;
-      el('resultPackLabel').textContent = `${PACK_META[pid].emoji} ${langPacks[pid].name}`;
+      el('resultPackLabel').textContent = langPacks[pid].name;
     }
     el('legendA').textContent = `${nameA} · ${t.realAns}`;
     el('legendB').textContent = `${nameB} · ${t.guessAns}`;
@@ -979,6 +1091,7 @@
     for (const r of res.rows) {
       const isBest = r.idx === res.best.idx;
       const isWorst = r.idx === res.worst.idx && res.worst.diff > res.best.diff;
+      const isNear = Math.abs(r.a - r.b) <= 3;
       const leftPct = Math.min(r.a, r.b);
       const widthPct = Math.max(2, Math.abs(r.a - r.b));
 
@@ -1011,7 +1124,7 @@
       bridge.style.width = `${widthPct}%`;
 
       const pinA = document.createElement('div');
-      pinA.className = 'pin pin-a';
+      pinA.className = 'pin pin-a' + (isNear ? ' near' : '');
       pinA.style.left = `${r.a}%`;
       const tagA = document.createElement('span');
       tagA.className = 'pin-tag' + (r.a < 10 ? ' edge-left' : (r.a > 90 ? ' edge-right' : ''));
@@ -1019,7 +1132,7 @@
       pinA.append(tagA);
 
       const pinB = document.createElement('div');
-      pinB.className = 'pin pin-b';
+      pinB.className = 'pin pin-b' + (isNear ? ' near' : '');
       pinB.style.left = `${r.b}%`;
       const tagB = document.createElement('span');
       tagB.className = 'pin-tag' + (r.b < 10 ? ' edge-left' : (r.b > 90 ? ' edge-right' : ''));
@@ -1080,13 +1193,41 @@
     return out + '…';
   }
 
+  function wrapCanvasText(ctx, text, maxW, maxLines) {
+    const clean = String(text || '').trim();
+    if (!clean) return [];
+    const lines = [];
+    let current = '';
+    const tokens = clean.includes(' ') ? clean.split(/(\s+)/) : Array.from(clean);
+    for (const tok of tokens) {
+      const next = current + tok;
+      if (current && ctx.measureText(next.trim()).width > maxW) {
+        lines.push(current.trim());
+        current = tok.trimStart();
+        if (lines.length >= maxLines - 1) break;
+      } else {
+        current = next;
+      }
+    }
+    const consumedLen = lines.join('').length;
+    if (lines.length < maxLines && current.trim()) {
+      const rest = lines.length === maxLines - 1
+        ? clean.slice(Math.max(0, clean.indexOf(current.trim(), consumedLen))).trim() || current.trim()
+        : current.trim();
+      lines.push(truncateCanvasText(ctx, rest, maxW));
+    }
+    return lines.slice(0, maxLines);
+  }
+
   function generateStoryPng() {
     const t = messages[state.lang];
+    const x = GAME_I18N[state.lang] || GAME_I18N.en;
     const isRtl = state.lang === 'ar';
     const quiz = state.activeQuiz;
     const nameA = sanitizeName(quiz.name, 'Momo');
     const nameB = sanitizeName(state.guesserName, 'Alex');
     const res = computeResults();
+    const roast = x.roastParts(nameA, nameB, res.best.q, res.best.diff, res.worst.q, res.worst.diff, res.score);
 
     const W = 1080;
     const H = 1920;
@@ -1097,89 +1238,90 @@
     if ('direction' in ctx) ctx.direction = isRtl ? 'rtl' : 'ltr';
     const fontFamily = '-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif';
 
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#1e1b4b');
-    bg.addColorStop(0.5, '#3b0764');
-    bg.addColorStop(1, '#0f172a');
-    ctx.fillStyle = bg;
+    // Warm editorial paper canvas with refined berry header
+    ctx.fillStyle = '#faf7f8';
     ctx.fillRect(0, 0, W, H);
 
-    const orb1 = ctx.createRadialGradient(220, 260, 20, 220, 260, 420);
-    orb1.addColorStop(0, 'rgba(236, 72, 153, 0.42)');
-    orb1.addColorStop(1, 'rgba(236, 72, 153, 0)');
-    ctx.fillStyle = orb1;
-    ctx.fillRect(0, 0, W, H);
-
-    const orb2 = ctx.createRadialGradient(880, 1550, 20, 880, 1550, 460);
-    orb2.addColorStop(0, 'rgba(6, 182, 212, 0.34)');
-    orb2.addColorStop(1, 'rgba(6, 182, 212, 0)');
-    ctx.fillStyle = orb2;
-    ctx.fillRect(0, 0, W, H);
+    const headerGrad = ctx.createLinearGradient(0, 0, W, 620);
+    headerGrad.addColorStop(0, '#2a1522');
+    headerGrad.addColorStop(1, '#4c1432');
+    roundRect(ctx, 48, 48, W - 96, 600, 44);
+    ctx.fillStyle = headerGrad;
+    ctx.fill();
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(255,255,255,0.78)';
-    ctx.font = `700 32px ${fontFamily}`;
-    ctx.fillText(truncateCanvasText(ctx, t.storyHeader, W - 120), W / 2, 118);
+    ctx.fillStyle = 'rgba(255,255,255,0.74)';
+    ctx.font = `700 28px ${fontFamily}`;
+    ctx.fillText(truncateCanvasText(ctx, t.storyHeader, W - 160), W / 2, 112);
 
     // Pair Pill
-    ctx.font = `800 32px ${fontFamily}`;
+    ctx.font = `800 30px ${fontFamily}`;
     const pairText = truncateCanvasText(ctx, `${nameA}  ✕  ${nameB}`, 580);
-    const pillW = Math.max(360, ctx.measureText(pairText).width + 88);
-    roundRect(ctx, W / 2 - pillW / 2, 152, pillW, 66, 33);
+    const pillW = Math.max(340, ctx.measureText(pairText).width + 80);
+    roundRect(ctx, W / 2 - pillW / 2, 140, pillW, 58, 29);
     ctx.fillStyle = 'rgba(255,255,255,0.14)';
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.fillText(pairText, W / 2, 196);
+    ctx.fillText(pairText, W / 2, 180);
 
     // Big Score
-    const scoreGrad = ctx.createLinearGradient(300, 260, 780, 420);
-    scoreGrad.addColorStop(0, '#f9a8d4');
-    scoreGrad.addColorStop(0.5, '#ffffff');
-    scoreGrad.addColorStop(1, '#67e8f9');
-    ctx.fillStyle = scoreGrad;
-    ctx.font = `900 180px ${fontFamily}`;
-    ctx.fillText(`${res.score}%`, W / 2, 408);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `900 164px ${fontFamily}`;
+    ctx.fillText(`${res.score}%`, W / 2, 356);
 
     // Tier Badge
-    roundRect(ctx, 112, 454, W - 224, 80, 40);
-    const tierGrad = ctx.createLinearGradient(112, 454, W - 112, 534);
-    tierGrad.addColorStop(0, '#ec4899');
-    tierGrad.addColorStop(0.55, '#8b5cf6');
-    tierGrad.addColorStop(1, '#06b6d4');
-    ctx.fillStyle = tierGrad;
+    roundRect(ctx, 140, 386, W - 280, 68, 34);
+    ctx.fillStyle = '#be185d';
     ctx.fill();
     ctx.fillStyle = '#ffffff';
-    ctx.font = `800 33px ${fontFamily}`;
-    ctx.fillText(truncateCanvasText(ctx, `${res.tier.emoji} ${res.tier.name}`, W - 280), W / 2, 506);
+    ctx.font = `800 31px ${fontFamily}`;
+    ctx.fillText(truncateCanvasText(ctx, `${res.tier.emoji} ${res.tier.name}`, W - 320), W / 2, 431);
+
+    // Roast lead punchline inside header card
+    roundRect(ctx, 92, 476, W - 184, 142, 24);
+    ctx.fillStyle = 'rgba(255,255,255,0.12)';
+    ctx.fill();
+    ctx.fillStyle = '#fdf2f6';
+    ctx.font = `700 30px ${fontFamily}`;
+    const roastLines = wrapCanvasText(ctx, roast.lead, W - 248, 2);
+    if (roastLines.length === 1) {
+      ctx.fillText(roastLines[0], W / 2, 558);
+    } else if (roastLines.length >= 2) {
+      ctx.fillText(roastLines[0], W / 2, 536);
+      ctx.fillText(roastLines[1], W / 2, 582);
+    }
 
     // Spectrum card
-    roundRect(ctx, 64, 584, W - 128, 1084, 44);
-    ctx.fillStyle = 'rgba(255,255,255,0.96)';
+    roundRect(ctx, 48, 678, W - 96, 1054, 40);
+    ctx.fillStyle = '#ffffff';
     ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(31, 26, 36, 0.1)';
+    ctx.stroke();
 
     // Legend
     ctx.textAlign = 'left';
-    ctx.fillStyle = '#ec4899';
-    ctx.beginPath(); ctx.arc(126, 650, 14, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#1e1b4b';
-    ctx.font = `700 27px ${fontFamily}`;
-    ctx.fillText(truncateCanvasText(ctx, `${nameA} · ${t.realAns}`, 380), 154, 659);
+    ctx.fillStyle = '#be185d';
+    ctx.beginPath(); ctx.arc(116, 742, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1f1a24';
+    ctx.font = `700 26px ${fontFamily}`;
+    ctx.fillText(truncateCanvasText(ctx, `${nameA} · ${t.realAns}`, 390), 142, 751);
 
-    ctx.fillStyle = '#06b6d4';
-    ctx.beginPath(); ctx.arc(570, 650, 14, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#1e1b4b';
-    ctx.fillText(truncateCanvasText(ctx, `${nameB} · ${t.guessAns}`, 380), 598, 659);
+    ctx.fillStyle = '#0e7490';
+    ctx.beginPath(); ctx.arc(566, 742, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#1f1a24';
+    ctx.fillText(truncateCanvasText(ctx, `${nameB} · ${t.guessAns}`, 390), 592, 751);
 
     // 5 Rows
     res.rows.forEach((r, idx) => {
-      const yBase = 740 + idx * 185;
-      const xStart = 116;
-      const xEnd = W - 116;
+      const yBase = 830 + idx * 178;
+      const xStart = 104;
+      const xEnd = W - 104;
       const trackW = xEnd - xStart;
 
       ctx.textAlign = isRtl ? 'right' : 'left';
-      ctx.fillStyle = '#1e1b4b';
-      ctx.font = `800 30px ${fontFamily}`;
+      ctx.fillStyle = '#1f1a24';
+      ctx.font = `800 29px ${fontFamily}`;
       ctx.fillText(
         truncateCanvasText(ctx, `${idx + 1}. ${r.q}`, trackW - 150),
         isRtl ? xEnd : xStart,
@@ -1189,62 +1331,64 @@
       const isBest = idx === res.best.idx;
       const isWorst = idx === res.worst.idx && res.worst.diff > res.best.diff;
       ctx.textAlign = isRtl ? 'left' : 'right';
-      ctx.fillStyle = isBest ? '#059669' : (isWorst ? '#e11d48' : '#7c3aed');
-      ctx.font = `800 26px ${fontFamily}`;
+      ctx.fillStyle = isBest ? '#047857' : (isWorst ? '#be123c' : '#5b21b6');
+      ctx.font = `800 25px ${fontFamily}`;
       ctx.fillText(
-        isBest ? `🎯 ±${r.diff}` : (isWorst ? `💥 ±${r.diff}` : `±${r.diff}`),
+        isBest ? `±${r.diff} ★` : `±${r.diff}`,
         isRtl ? xStart : xEnd,
         yBase
       );
 
-      const ty = yBase + 54;
-      roundRect(ctx, xStart, ty - 10, trackW, 20, 10);
-      ctx.fillStyle = '#ede9fe';
+      const ty = yBase + 50;
+      roundRect(ctx, xStart, ty - 9, trackW, 18, 9);
+      ctx.fillStyle = '#f1edf2';
       ctx.fill();
 
       const xa = xStart + (r.a / 100) * trackW;
       const xb = xStart + (r.b / 100) * trackW;
       const bx = Math.min(xa, xb);
       const bw = Math.max(12, Math.abs(xa - xb));
-      roundRect(ctx, bx, ty - 10, bw, 20, 10);
+      roundRect(ctx, bx, ty - 9, bw, 18, 9);
       const brGrad = ctx.createLinearGradient(bx, ty, bx + bw, ty);
-      brGrad.addColorStop(0, '#ec4899');
-      brGrad.addColorStop(1, '#06b6d4');
+      brGrad.addColorStop(0, '#be185d');
+      brGrad.addColorStop(1, '#0e7490');
       ctx.fillStyle = brGrad;
       ctx.fill();
 
-      ctx.beginPath(); ctx.arc(xb, ty, 20, 0, Math.PI * 2);
-      ctx.fillStyle = '#06b6d4'; ctx.fill();
+      const nearOffset = Math.abs(r.a - r.b) <= 3 ? 6 : 0;
+
+      ctx.beginPath(); ctx.arc(xb, ty + nearOffset, 19, 0, Math.PI * 2);
+      ctx.fillStyle = '#0e7490'; ctx.fill();
       ctx.lineWidth = 5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
 
-      ctx.beginPath(); ctx.arc(xa, ty, 20, 0, Math.PI * 2);
-      ctx.fillStyle = '#ec4899'; ctx.fill();
+      ctx.beginPath(); ctx.arc(xa, ty - nearOffset, 19, 0, Math.PI * 2);
+      ctx.fillStyle = '#be185d'; ctx.fill();
       ctx.lineWidth = 5; ctx.strokeStyle = '#ffffff'; ctx.stroke();
 
       // Numeric labels near pins
       ctx.font = `800 20px ${fontFamily}`;
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#be185d';
+      ctx.fillStyle = '#9d174d';
       ctx.fillText(String(r.a), Math.max(xStart + 18, Math.min(xEnd - 18, xa)), ty - 28);
       ctx.fillStyle = '#0e7490';
       ctx.fillText(String(r.b), Math.max(xStart + 18, Math.min(xEnd - 18, xb)), ty + 42);
 
       // Pole labels (axis stays 0=left, 100=right to match pin positions)
-      ctx.font = `600 23px ${fontFamily}`;
-      ctx.fillStyle = '#64748b';
+      ctx.font = `600 22px ${fontFamily}`;
+      ctx.fillStyle = '#665e6f';
       ctx.textAlign = 'left';
-      ctx.fillText(truncateCanvasText(ctx, r.l, trackW * 0.44), xStart, ty + 78);
+      ctx.fillText(truncateCanvasText(ctx, r.l, trackW * 0.44), xStart, ty + 76);
       ctx.textAlign = 'right';
-      ctx.fillText(truncateCanvasText(ctx, r.r, trackW * 0.44), xEnd, ty + 78);
+      ctx.fillText(truncateCanvasText(ctx, r.r, trackW * 0.44), xEnd, ty + 76);
     });
 
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#ffffff';
-    ctx.font = `800 34px ${fontFamily}`;
-    ctx.fillText(truncateCanvasText(ctx, t.storyFooter, W - 120), W / 2, 1768);
-    ctx.fillStyle = 'rgba(255,255,255,0.68)';
-    ctx.font = `600 25px ${fontFamily}`;
-    ctx.fillText(truncateCanvasText(ctx, t.storySub, W - 120), W / 2, 1828);
+    ctx.fillStyle = '#1f1a24';
+    ctx.font = `800 33px ${fontFamily}`;
+    ctx.fillText(truncateCanvasText(ctx, t.storyFooter, W - 120), W / 2, 1806);
+    ctx.fillStyle = '#665e6f';
+    ctx.font = `600 24px ${fontFamily}`;
+    ctx.fillText(truncateCanvasText(ctx, t.storySub, W - 120), W / 2, 1858);
 
     return canvas.toDataURL('image/png');
   }
@@ -1258,8 +1402,8 @@
     const ctx = canvas.getContext('2d');
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
-    const colors = ['#ec4899', '#8b5cf6', '#06b6d4', '#f59e0b', '#10b981', '#f43f5e'];
-    const pieces = Array.from({ length: 60 }, () => ({
+    const colors = ['#be185d', '#3730a3', '#0e7490', '#d97706', '#047857', '#e11d48'];
+    const pieces = Array.from({ length: 56 }, () => ({
       x: Math.random() * canvas.width,
       y: -20 - Math.random() * 140,
       w: 7 + Math.random() * 7,
@@ -1386,6 +1530,8 @@
   });
 
   el('resetPackBtn').addEventListener('click', () => {
+    const shouldOfferUndo = state.dirty || state.customEdited;
+    const prevSnap = shouldOfferUndo ? captureCreatorSnapshot() : null;
     state.creatorVals = state.isMix && state.mixIndices
       ? defaultValsForMix(state.mixIndices)
       : [...PACK_META[state.packId].defaults];
@@ -1396,35 +1542,42 @@
     shareBox.classList.add('hidden');
     saveDraft();
     renderCreatorQuestions();
-    showToast(messages[state.lang].resetDone);
+    showToast(messages[state.lang].resetDone, prevSnap ? {
+      onUndo: () => restoreCreatorSnapshot(prevSnap)
+    } : {});
     playTone(440, 0.06);
   });
 
-  el('randomizeABtn').addEventListener('click', () => {
-    state.creatorVals = state.creatorVals.map(() => Math.floor(Math.random() * 91) + 5);
-    state.dirty = true;
-    saveDraft();
-    renderCreatorQuestions();
-    refreshGeneratedHashIfOpen();
-    playTone(520, 0.06);
-  });
-
   el('generateBtn').addEventListener('click', () => {
-    const creator = sanitizeName(creatorNameInput.value || state.creatorName, 'Momo');
     state.creatorName = creatorNameInput.value.trim().slice(0, 12);
-    state.generatedHash = buildQuizHash(
-      state.packId,
-      state.creatorVals,
-      creator,
-      state.customEdited ? state.customQs : null,
-      state.isMix ? state.mixIndices : null
-    );
+    state.generatedHash = buildCurrentCreatorHash();
     saveDraft();
     try { history.replaceState(null, '', state.generatedHash); } catch {}
     shareBox.classList.remove('hidden');
-    updateShareBoxUI();
     playChime();
     shareBox.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+  });
+
+  el('shareQuizBtn').addEventListener('click', async () => {
+    refreshGeneratedHashIfOpen();
+    const url = buildShareUrl(state.generatedHash);
+    const t = messages[state.lang];
+    const x = GAME_I18N[state.lang] || GAME_I18N.en;
+    const creator = sanitizeName(state.creatorName, 'Momo');
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: 'SyncCheck',
+          text: x.challengeTitle(creator),
+          url
+        });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    copyText(url, t.copied);
+    playTone(660, 0.06);
   });
 
   el('copyLinkBtn').addEventListener('click', () => {
@@ -1441,9 +1594,9 @@
       packId: state.packId,
       vals: [...state.creatorVals],
       name: sanitizeName(state.creatorName, 'Momo'),
-      customQs: state.customEdited ? state.customQs : null,
+      customQs: resolveCustomQs(state.packId, state.customQs, state.isMix ? state.mixIndices : null),
       mixIndices: state.isMix ? state.mixIndices : null
-    });
+    }, false);
   });
 
   el('bSlider').addEventListener('input', e => {
@@ -1455,15 +1608,6 @@
       lastBTick = Math.floor(v / 10);
       playTone(340 + v * 3.4, 0.03, 'sine', 0.03);
     }
-  });
-
-  el('quickGuessBtn').addEventListener('click', () => {
-    const v = Math.floor(Math.random() * 91) + 5;
-    state.guessVals[state.guessStep] = v;
-    el('bSlider').value = String(v);
-    el('bBigVal').textContent = String(v);
-    el('bFeelTag').textContent = getFeelTag(v);
-    playTone(560, 0.05);
   });
 
   el('bPrevBtn').addEventListener('click', () => {
@@ -1578,7 +1722,7 @@
   });
 
   el('replayGuessBtn').addEventListener('click', () => {
-    enterGuesserMode(state.activeQuiz);
+    enterGuesserMode(state.activeQuiz, state.enteredFromExternal);
   });
 
   el('copyScoreTextBtn').addEventListener('click', () => {
@@ -1609,7 +1753,7 @@
     const incoming = parseQuizHash(location.hash);
     if (incoming) {
       state.generatedHash = location.hash;
-      enterGuesserMode(incoming);
+      enterGuesserMode(incoming, true);
     }
   });
 
@@ -1624,7 +1768,7 @@
     const incoming = parseQuizHash(location.hash);
     if (incoming) {
       state.generatedHash = location.hash;
-      enterGuesserMode(incoming);
+      enterGuesserMode(incoming, true);
     } else {
       setView('creator', false);
     }

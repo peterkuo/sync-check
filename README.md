@@ -2,7 +2,7 @@
 
 [Open SyncCheck](https://peterkuo.github.io/sync-check/) · [More web apps](https://peterkuo.github.io/webApps/)
 
-**SyncCheck** is a serverless URL telepathy spectrum quiz (`v002 · Beta`) for iPhone, iPad, Android phones and tablets, and desktop browsers. Pick from 5 spicy 5-question packs—or hit **Mix 5** to draw randomly from all 25 questions—slide your real answers from 0 to 100, and pack everything into a tiny URL hash (`#s=...` or `#m=...`). Send the link to a partner or friend to blind-guess, reveal overlapping spectrum bars with playful roasts, export a **1080×1920 (9:16) IG Story PNG card**, and hit **Counter-Quiz Them** to swap roles instantly.
+**SyncCheck** is a serverless URL telepathy spectrum quiz (`v005`) for iPhone, iPad, Android phones and tablets, and desktop browsers. Pick from 5 spicy 5-question packs—or hit **Mix 5** to draw randomly from all 25 questions—slide your real answers from 0 to 100, and pack everything into a tiny URL hash (`#s=...` or `#m=...`). Send the link to a partner or friend to blind-guess, reveal overlapping spectrum bars with playful roasts, export a **1080×1920 (9:16) IG Story PNG card**, and hit **Counter-Quiz Them** to swap roles instantly.
 
 ## Key features
 

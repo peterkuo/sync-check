@@ -3,7 +3,7 @@
 ## 目標與使用情境
 - **一句話定位**：零後端、免註冊的「URL 心電感應光譜考卷」。出題者 A 從 5 套題包（或「隨機抽 5 題」Mix 5）拖動 5 題 0–100 光譜滑桿後，分數直接位元壓縮進超短 URL Hash（`#s=...` 或 `#m=...`）；好友 B 開連結逐題盲猜（跨語系開啟 Mix 5 會自動翻譯成好友語言），30 秒揭曉總默契度、重疊光譜條、毒舌評語、9:16 IG 限動 PNG 圖卡，並可一鍵「反殺出題考他」。
 - **使用情境與目標裝置**：一般全裝置工具（行動裝置優先，完整支援桌面滑鼠與鍵盤）。無特殊硬體需求；支援離線單檔 HTML 與加入主畫面。
-- **目前版本**：`v003 · Beta`（2026-12-25 完成 `webapp-kit` `d6540e5` R2 規範升級、防禦性前端、Design Tokens 與 WCAG AA 對比／≥44px 觸控打磨、R053 說明頁頂端分享鍵、四層 `docs/KNOWLEDGE.md`、GitHub Actions CI 與 `history/v002.html` 封存；保留 `Beta` 標記待實機手機驗收後再評估轉正）。
+- **目前版本**：`v005`（2026-12-26 依 `docs/REVIEW.md` 完成 Top 3 與關鍵 Bug 修繕：去主頁工程師腔與測試鍵、手機首屏直出題包與滑桿、`#shareBox` 改以原生 `navigator.share` 為主鈕、Top Layer Toast（R098）＋切題包／重設 Undo 復原防呆（R099）、修復自訂題目留白靜默退回內建題庫 Bug、外部來賓返回文案改「換我出題考朋友」、全站去系統 Emoji 改細線 SVG 與暖紙單一主色質感升級、雙點重疊防遮蔽、9:16 IG 限動圖卡補上毒舌總評金句，並同步 18 語系與重建 `offline.html`）。
 
 ## 使用者已確認的偏好、專案例外及原因
 - **專案識別一致**：資料夾、GitHub 儲存庫、Pages 路徑皆為 `sync-check`。
@@ -64,6 +64,11 @@ node tools/preview.mjs
 - Google Search Console：尚未設定個別驗證碼。
 
 ## 已測項目與結果、實機待測項目
+- **2026-12-26 自動化驗收（`v005`）**：
+  - `node --check`（`app.js`、`locales.js`、`site.js`）：PASS
+  - `node --test tools/verify.mjs`：**20 / 20 PASS**（含 18 語系完整鍵值、`#s=`/`#m=`/`#c=` XSS 編解碼、零 `innerHTML`、離線單檔一致性、R2 基線）
+  - `stability-lint.mjs sync-check`：**0 error(s), 0 warn(s)**（R098 Top Layer Toast 通過）
+  - `stability-smoke.mjs sync-check`：**5 / 5 gates PASS**
 - **2026-12-25 自動化驗收（`v003 · Beta`）**：
   - `node --check`（全部 JS 與 `tools/smoke.mjs`）：PASS
   - `node --test tools/verify.mjs`：**20 / 20 PASS**（含 18 語系 93 鍵／5 套題包／Mix 5／動態文案、`#s=`/`#m=`/`#c=` XSS 編解碼、零 `innerHTML`、離線單檔一致性、R042 連結、`history/v001.html` + `history/v002.html` 封存 CSP／隔離／MIT 授權、SW 雙模式快取隔離、`--top-gap` 安全區、R2 基線 OG/Tokens/schemaVersion/逃生橫幅/R053/CI）

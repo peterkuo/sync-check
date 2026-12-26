@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#fdf2f8">
-  <meta name="description" content="SyncCheck — Serverless URL telepathy spectrum quiz with 5 packs, Mix 5 random mode, 18 languages, and 9:16 IG story PNG export.">
+  <meta name="theme-color" content="#faf7f8">
+  <meta name="description" content="SyncCheck — 5-question spectrum quiz to test how well your partner or bestie knows you, with 18 languages and 9:16 IG story card export.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="SyncCheck">
-  <meta property="og:description" content="Serverless URL telepathy spectrum quiz with 5 packs, Mix 5 random mode, 18 languages, and 9:16 IG story PNG export.">
+  <meta property="og:description" content="5-question spectrum quiz to test how well your partner or bestie knows you, with 18 languages and 9:16 IG story card export.">
   <title>SyncCheck</title>
   <!-- web:head -->
   <meta property="og:url" content="https://peterkuo.github.io/sync-check/">
@@ -31,15 +31,14 @@
 
   <header class="top-bar">
     <div class="top-meta" dir="ltr">
-      <strong class="brand-name">SyncCheck</strong>
+      <h1 class="brand-name">SyncCheck</h1>
       <span class="meta-line">
-        <small id="version">v003</small>
-
+        <small id="version">v005</small>
         <span class="byline">by TaiOne</span>
       </span>
     </div>
     <div class="top-actions">
-      <button id="soundToggle" type="button" class="top-pill icon-pill" aria-pressed="true" aria-label="Sound">🔊</button>
+      <button id="soundToggle" type="button" class="top-pill icon-pill" aria-pressed="true" aria-label="Sound"></button>
       <select id="language" class="top-pill lang-select" aria-label="Language"></select>
       <button id="help" type="button" class="top-pill icon-pill help-pill" aria-label="Help" aria-haspopup="dialog">?</button>
     </div>
@@ -47,28 +46,22 @@
 
   <main class="app-shell">
     <section class="hero">
-      <div class="brand-pill">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <span data-text="badge">Serverless URL Telepathy Quiz</span>
-      </div>
-      <h1>SyncCheck</h1>
-      <p data-text="subtitle">Compress your 5 spectrum answers into a tiny URL hash, send it to your partner or bestie, and expose your true sync score in 30s!</p>
-
-      <div class="role-strip" role="list">
-        <span class="role-chip active-a" id="chipA" role="listitem" data-text="stepA">1. Creator A</span>
-        <span class="role-chip" id="chipB" role="listitem" data-text="stepB">2. Friend B Guess</span>
-        <span class="role-chip" id="chipR" role="listitem" data-text="stepR">3. Sync Card</span>
-      </div>
+      <p data-text="subtitle">Slide 5 honest answers, send the link to your partner or bestie, and see how well they really know you.</p>
     </section>
 
     <!-- VIEW 1: CREATOR A -->
     <section id="viewCreator">
-      <div class="card">
+      <div class="card card-compact">
         <div class="card-header">
-          <span class="section-label">✨ <span data-text="choosePack">Pick a Spicy Pack (tap ✏️ to customize)</span></span>
+          <span class="section-label">
+            <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span data-text="choosePack">Pick a Topic Pack</span>
+          </span>
           <div class="header-mini-actions">
-            <button type="button" class="mini-pill" id="resetPackBtn">↺ <span data-text="resetDefaults">Reset</span></button>
-            <button type="button" class="mini-pill" id="randomizeABtn">🎲 <span data-text="randomFill">Shuffle</span></button>
+            <button type="button" class="mini-pill" id="resetPackBtn">
+              <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              <span data-text="resetDefaults">Reset</span>
+            </button>
           </div>
         </div>
 
@@ -82,7 +75,10 @@
 
       <div class="card">
         <div class="card-header">
-          <span class="section-label">🎚️ <span data-text="setAnswers">Slide to set your real answers</span></span>
+          <span class="section-label">
+            <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.5"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.5"/></svg>
+            <span data-text="setAnswers">Slide to set your real answers</span>
+          </span>
           <span class="muted-note" data-text="dragHint">Anywhere 0 ↔ 100</span>
         </div>
 
@@ -90,27 +86,32 @@
 
         <div class="cta-wrap">
           <button type="button" class="btn btn-primary btn-full" id="generateBtn">
-            🔗 <span data-text="genLink">Encode Answers &amp; Generate Short Link</span>
+            <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span data-text="genLink">Create Your Quiz Link</span>
           </button>
         </div>
 
         <div class="share-box hidden" id="shareBox">
           <div class="share-head">
-            <strong class="share-title" data-text="linkReady">🎉 Quiz Packed into URL!</strong>
-            <span class="hash-pill" id="hashLenBadge">Hash 15 chars · Serverless</span>
+            <strong class="share-title" data-text="linkReady">Your quiz link is ready!</strong>
           </div>
-          <div class="url-preview">
-            <span class="url-text" id="urlPreviewText"></span>
+          <div class="share-primary-row">
+            <button type="button" class="btn btn-primary btn-full" id="shareQuizBtn">
+              <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+              <span data-text="shareQuiz">Send to Friend</span>
+            </button>
           </div>
-          <div class="btn-row">
+          <div class="btn-row share-secondary-row">
             <button type="button" class="btn btn-ghost" id="copyLinkBtn">
-              📋 <span data-text="copyLink">Copy Quiz Link</span>
+              <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span data-text="copyLink">Copy Link</span>
             </button>
-            <button type="button" class="btn btn-secondary" id="simulateBBtn">
-              🧪 <span data-text="simB">Test as Friend B Right Now</span>
+            <button type="button" class="btn btn-ghost" id="simulateBBtn">
+              <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <span data-text="simB">Preview as Friend</span>
             </button>
           </div>
-          <p class="share-note" data-text="hashPrivacyNote">Answers live solely inside the URL fragment (#). Nothing is uploaded to any server.</p>
+          <p class="share-note" data-text="hashPrivacyNote">Your answers stay right inside the link and are never uploaded to any server.</p>
         </div>
       </div>
     </section>
@@ -137,7 +138,6 @@
         <div class="focus-q-card" id="focusQCard">
           <div class="focus-top">
             <span class="q-num mode-b" id="bQNum">1</span>
-            <button type="button" class="mini-pill" id="quickGuessBtn">⚡ <span data-text="quickDemo">Lucky Guess</span></button>
           </div>
           <div class="focus-q-title" id="bQTitle"></div>
 
@@ -166,7 +166,7 @@
 
         <div class="center-action">
           <button type="button" class="mini-pill" id="backToCreatorBtn">
-            ← <span data-text="backEdit">Back to Creator A</span>
+            <span id="backToCreatorText" data-text="backEdit">Back to Edit</span>
           </button>
         </div>
       </div>
@@ -177,13 +177,16 @@
       <div class="result-banner">
         <div class="result-pair" id="resultPair">Momo ✕ Alex</div>
         <div class="score-big" id="scoreBig">0%</div>
-        <div class="tier-badge" id="tierBadge">💘 Soulmates</div>
+        <div class="tier-badge" id="tierBadge">Soulmates</div>
         <div class="roast-box" id="roastBox"></div>
       </div>
 
       <div class="card">
         <div class="card-header">
-          <span class="section-label">📊 <span data-text="spectrumReveal">5-Question Spectrum Overlay</span></span>
+          <span class="section-label">
+            <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span data-text="spectrumReveal">5-Question Spectrum Overlay</span>
+          </span>
           <span class="muted-note" id="resultPackLabel"></span>
         </div>
 
@@ -196,17 +199,28 @@
 
         <div class="btn-row result-cta-row">
           <button type="button" class="btn btn-primary" id="exportStoryBtn">
-            📸 <span data-text="exportIG">Export 9:16 IG Story Card</span>
+            <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+            <span data-text="exportIG">Export 9:16 IG Story Card</span>
           </button>
           <button type="button" class="btn btn-secondary" id="counterBtn">
-            ⚔️ <span data-text="counterAttack">Counter-Quiz Them</span>
+            <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            <span data-text="counterAttack">Counter-Quiz Them</span>
           </button>
         </div>
 
         <div class="result-sub-actions">
-          <button type="button" class="mini-pill" id="replayGuessBtn">🔄 <span data-text="retryGuess">Guess Again</span></button>
-          <button type="button" class="mini-pill" id="copyScoreTextBtn">💬 <span data-text="copyResult">Copy Score Text</span></button>
-          <button type="button" class="mini-pill" id="copyQuizFromResultBtn">🔗 <span data-text="copyLink">Copy Quiz Link</span></button>
+          <button type="button" class="mini-pill" id="replayGuessBtn">
+            <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            <span data-text="retryGuess">Guess Again</span>
+          </button>
+          <button type="button" class="mini-pill" id="copyScoreTextBtn">
+            <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-text="copyResult">Copy Score Text</span>
+          </button>
+          <button type="button" class="mini-pill" id="copyQuizFromResultBtn">
+            <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            <span data-text="copyLink">Copy Link</span>
+          </button>
         </div>
       </div>
     </section>
@@ -216,17 +230,19 @@
   <div class="modal-backdrop" id="storyModal" role="dialog" aria-modal="true" aria-labelledby="storyModalTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <strong id="storyModalTitle" data-text="storyReady">📸 9:16 IG Story Card Ready</strong>
+        <strong id="storyModalTitle" data-text="storyReady">9:16 IG Story Card Ready</strong>
         <button type="button" class="icon-btn" id="closeModalBtn" aria-label="Close">✕</button>
       </div>
       <img id="storyImg" class="story-preview-img" alt="SyncCheck Story Card">
       <p class="story-hint" data-text="iosSaveHint">On iPhone/iPad Safari, you can also long-press the card to save to Photos.</p>
       <div class="btn-row modal-btns">
         <a id="downloadStoryLink" class="btn btn-primary" download="synccheck-story.png">
-          ⬇️ <span data-text="downloadPng">Download PNG</span>
+          <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-text="downloadPng">Download PNG</span>
         </a>
         <button type="button" class="btn btn-secondary hidden" id="shareStoryBtn">
-          📤 <span data-text="shareImage">Share Image</span>
+          <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <span data-text="shareImage">Share Image</span>
         </button>
         <button type="button" class="btn btn-ghost" id="closeModalBtn2" data-text="close">Close</button>
       </div>
@@ -242,7 +258,8 @@
     <div class="dialog-body">
       <div class="help-share-card">
         <button id="shareAppBtn" type="button" class="btn btn-primary btn-full">
-          <span aria-hidden="true">↗</span> <span data-text="shareApp">Share SyncCheck</span>
+          <svg class="ui-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <span data-text="shareApp">Share SyncCheck</span>
         </button>
         <p class="help-share-hint" data-text="shareAppHint">Shares the clean app link only — no quiz answers or nicknames included.</p>
         <span id="shareAppStatus" class="help-share-status" role="status" aria-live="polite"></span>
@@ -280,7 +297,10 @@
     </div>
   </dialog>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="toast" id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button type="button" id="toastUndoBtn" class="toast-undo hidden" data-text="undo">Undo</button>
+  </div>
 
   <div class="error-banner" id="errorBanner" role="alert" hidden>
     <p id="errorBannerText" data-text="errorBannerTitle">Something unexpected went wrong. You can reload or reset saved settings.</p>
