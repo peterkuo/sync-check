@@ -86,3 +86,5 @@ node tools/preview.mjs
 1. **由協調者統一批次同步**：公開目錄 `peterkuo/webApps`（`v003 · Beta`）與 Local 清單（及視需要同步 R044 Sitemap）。
 2. **實機手機驗收後評估轉正（GA）**：確認 iOS/Android 實機無異常後，由作者拍板移除 `Beta` 標記升正式版並同步移除 `webApps` 的 `data-beta`。
 3. **觀察 GitHub Actions 首次執行**：推送 `main` 後可確認 `.github/workflows/verify.yml` 三個步驟（靜態測試、Playwright 煙霧測試、線上頁面檢查）結果。
+
+- 2026-12-27 (v006): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
