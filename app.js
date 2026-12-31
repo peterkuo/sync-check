@@ -9,7 +9,7 @@
   const DRAFT_KEY = 'sync-check.draft';
   const SCHEMA_VERSION = 1;
   const OFFICIAL_APP_URL = 'https://peterkuo.github.io/sync-check/';
-  const TOTAL_QS = PACK_META.length * 5;
+  const TOTAL_QS = 25;
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
   /* ========================
@@ -1750,6 +1750,16 @@
   });
 
   window.addEventListener('hashchange', () => {
+    const urlPack = new URLSearchParams(location.search).get('pack');
+    if (urlPack !== null && /^\d+$/.test(urlPack)) {
+      const pid = Number(urlPack);
+      if (pid >= 0 && pid < PACK_META.length) {
+        state.packId = pid;
+        state.isMix = false;
+        state.mixIndices = null;
+        state.creatorVals = [...PACK_META[pid].defaults];
+      }
+    }
     const incoming = parseQuizHash(location.hash);
     if (incoming) {
       state.generatedHash = location.hash;

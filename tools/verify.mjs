@@ -23,7 +23,7 @@ test('manual update instructions require a visible update control', () => {
 test('all 18 UI locales, packs, Mix 5, and dynamic game strings are complete', () => {
   const langs = Object.keys(messages);
   assert.equal(langs.length, 18);
-  assert.equal(PACK_META.length, 5);
+  assert.equal(PACK_META.length, 10);
   const enKeys = Object.keys(messages.en);
   const htmlKeys = [...read('index.html').matchAll(/data-text="([^"]+)"/g)].map(m => m[1]);
   for (const [lang, t] of Object.entries(messages)) {
@@ -38,8 +38,8 @@ test('all 18 UI locales, packs, Mix 5, and dynamic game strings are complete', (
     // Packs + Mix 5
     assert.ok(MIX_META[lang]?.name?.trim() && MIX_META[lang]?.desc?.trim(), lang + ' MIX_META');
     const packs = PACK_I18N[lang];
-    assert.equal(packs?.length, 5, lang + ' pack count');
-    for (let p = 0; p < 5; p++) {
+    assert.equal(packs?.length, 10, lang + ' pack count');
+    for (let p = 0; p < 10; p++) {
       assert.ok(packs[p].name?.trim() && packs[p].desc?.trim(), `${lang} pack ${p} meta`);
       assert.equal(packs[p].questions?.length, 5, `${lang} pack ${p} questions`);
       for (let q = 0; q < 5; q++) {
@@ -73,7 +73,7 @@ test('URL hash codec preserves v001 #s= links, supports packs 0-4, #m= Mix 5, an
   assert.ok(start > 0 && end > start);
   const api = runInNewContext(
     code.slice(start, end) + '\n;({buildQuizHash, parseQuizHash, decodeVals6, encodeVals6, decodeIdx5, encodeIdx5});',
-    { PACK_META, TOTAL_QS: PACK_META.length * 5, TextEncoder, TextDecoder, btoa, atob }
+    { PACK_META, TOTAL_QS: 25, TextEncoder, TextDecoder, btoa, atob }
   );
   // Built-in packs 0..4 including boundary 0/100 scores and UTF-8 nicknames
   for (let p = 0; p < 5; p++) {
